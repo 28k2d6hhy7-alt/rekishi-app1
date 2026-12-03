@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>列強の世界分割 関係マップ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 教室の掛け地図。落ち着いて、はっきり読める
+   IDEA: 黒板の相関図と、地図帳のページ
+   PICTURE: 陣営ごとに並ぶ列強の関係図／押した関係の舞台になる地図
+   COLOUR and TYPE: 海の紺を基調、各国色は地図帳の慣例、対立は朱。BIZ UDPゴシック
+   LAYOUT: 左に関係図、右に地図と解説、下に年表 */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf9,#0e1a21);--ink:light-dark(#14232b,#e8eef0);--sub:light-dark(#55656d,#a5b4ba);--card:light-dark(#ffffff,#16262f);--line:light-dark(#dde3e5,#2a3c46);--navy:#17384a;--ally:light-dark(#1f4e79,#7fb0de);--red:light-dark(#c0392b,#ff7a6b);--chip:light-dark(#eef2f3,#1d313c);--campL:light-dark(rgba(31,78,121,.07),rgba(127,176,222,.08));--campR:light-dark(rgba(150,100,30,.08),rgba(220,170,90,.08))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "BIZ UDPGothic",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
+header{background:var(--navy);color:#fff;padding:14px max(3vw,14px) 0}
+.hd{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline}
+h1{font-size:clamp(22px,3vw,32px);line-height:1.15;margin:0;font-weight:700;text-wrap:balance}
+.lec{font-size:14px;opacity:.8}
+.tabs{display:flex;gap:4px;margin-top:12px;overflow-x:auto}
+.tabs button{border:0;background:rgba(255,255,255,.12);color:#fff;padding:10px 18px;border-radius:10px 10px 0 0;min-height:44px;font-weight:700;flex:none}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.main{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;padding:14px max(3vw,14px) 6px;max-width:1500px;margin:0 auto}
+.left{display:flex;flex-direction:column;gap:8px}
+.bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
+.tog{border:2px solid var(--navy);background:var(--card);border-radius:99px;padding:6px 14px 6px 10px;min-height:44px;font-weight:700;display:flex;gap:8px;align-items:center}
+.tog i{width:20px;height:20px;border-radius:5px;border:2px solid var(--navy);display:inline-block;position:relative}
+.tog[aria-pressed=true]{background:var(--navy);color:#fff}
+.tog[aria-pressed=true] i{background:#fff;border-color:#fff}
+.tog[aria-pressed=true] i::after{content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid var(--navy);border-width:0 3px 3px 0;transform:rotate(45deg)}
+.lg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--sub)}
+.lg span{display:flex;align-items:center;gap:5px}
+.sw{display:inline-block;width:24px;height:0;border-top:4px solid;flex:none}
+.stage{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:light-dark(#f7f8f6,#101e26);height:clamp(380px,64vh,700px)}
+#rel{position:absolute;inset:0}#rel svg{width:100%;height:100%;display:block}
+#rel [data-e]{cursor:pointer}
+.hint{position:absolute;left:10px;bottom:8px;font-size:13px;color:var(--sub);pointer-events:none}
+.right{display:flex;flex-direction:column;gap:10px;height:calc(clamp(380px,64vh,700px) + 52px)}
+.mapbox{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#cfe1ea;height:46%;flex:none}
+#msv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.mcap{position:absolute;left:8px;top:8px;background:rgba(255,255,255,.92);color:#14232b;border-radius:6px;padding:2px 8px;font-size:13px;font-weight:700}
+.mleg{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:12px;color:var(--sub);margin-top:-4px}
+.mleg span{display:flex;align-items:center;gap:3px}
+.mleg i{width:11px;height:9px;display:inline-block;border:1px solid rgba(0,0,0,.2)}
+.mmsg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:16px;color:#14232b;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;overflow:auto;flex:1}
+.relhd{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;background:var(--chip);border-radius:10px;padding:6px 10px;font-size:14px}
+.relhd b{font-size:16px}
+.back{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:4px 10px;min-height:36px;font-size:14px;margin-left:auto}
+.yr{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.yr b{font-size:clamp(30px,3.4vw,42px);line-height:1;color:var(--red)}
+.tag{font-size:13px;background:var(--chip);border-radius:99px;padding:3px 10px;color:var(--sub)}
+.card h2{font-size:clamp(18px,1.8vw,22px);line-height:1.3;margin:0}
+.card p{margin:0}
+.card p b{background:linear-gradient(transparent 60%,light-dark(#ffe08a,#6b5410) 60%)}
+.chain div{background:var(--chip);border-radius:8px;padding:6px 10px;font-size:15px}
+.chain i{display:block;text-align:center;font-style:normal;color:var(--red);line-height:1.2;font-size:13px}
+.sec{border-top:1px solid var(--line);padding-top:8px}
+.sec h3{font-size:14px;margin:0 0 6px;color:var(--sub)}
+.rl{display:grid;gap:4px}
+.rl button{display:flex;gap:8px;align-items:center;flex-wrap:wrap;text-align:left;border:1px solid transparent;background:none;border-radius:8px;padding:5px 6px;min-height:40px;font-size:15px}
+.rl button:hover,.rl button[aria-current=true]{border-color:var(--line);background:var(--chip)}
+.new{font-size:12px;background:var(--red);color:#fff;border-radius:4px;padding:0 6px}
+details summary{cursor:pointer;font-size:14px;color:var(--sub);font-weight:700;min-height:32px}
+.st{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;font-size:15px;margin-top:6px}
+.st .k{font-weight:700;display:flex;gap:6px;align-items:center}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block;flex:none}
+.chg{color:var(--red);font-weight:700}
+.tl{max-width:1500px;margin:0 auto;padding:6px max(3vw,14px) 22px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center}
+.nav{width:52px;height:52px;border-radius:50%;border:0;background:var(--navy);color:#fff;font-size:22px}
+.nav:disabled{opacity:.3;cursor:default}
+.chips{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 8px}
+.chips button{flex:none;scroll-snap-align:center;border:2px solid var(--line);background:var(--card);border-radius:10px;padding:5px 12px;min-height:52px;text-align:left;line-height:1.25}
+.chips button small{display:block;font-size:13px;color:var(--sub)}
+.chips button[aria-current=true]{border-color:var(--red);background:light-dark(#fff1ef,#3a1d1a)}
+
+.qbox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+.qn{color:var(--sub);font-size:14px}
+.qbox h2{font-size:clamp(19px,2.4vw,24px);line-height:1.4;margin:6px 0 16px}
+.opts{display:grid;gap:10px}
+.opts button{border:2px solid var(--line);background:var(--bg);border-radius:10px;padding:12px 14px;text-align:left;min-height:52px;font-size:17px}
+.opts button.ok{border-color:#2e8b57;background:light-dark(#e6f5ec,#123323)}
+.opts button.ng{border-color:var(--red);background:light-dark(#fdecea,#3a1d1a)}
+.exp{margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--chip)}
+.qact{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn{border:0;background:var(--navy);color:#fff;border-radius:10px;padding:10px 18px;min-height:46px;font-weight:700}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.score{font-size:clamp(40px,7vw,64px);font-weight:700;color:var(--red);line-height:1}
+.note{font-size:13px;color:var(--sub);max-width:1500px;margin:0 auto;padding:0 max(3vw,14px) 24px}
+[hidden]{display:none!important}
+@keyframes flow{to{stroke-dashoffset:var(--o)}}
+.flow{animation:flow 1s linear infinite}
+@keyframes ring{0%{transform:scale(1);opacity:.9}100%{transform:scale(3.2);opacity:0}}
+.ring{transform-box:fill-box;transform-origin:center;animation:ring 1.6s ease-out infinite}
+@keyframes pulse{50%{stroke-opacity:.3}}
+.eNew{animation:pulse 1.1s ease-in-out 3}
+@media(prefers-reduced-motion:reduce){.flow,.ring,.eNew{animation:none}}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}.right{height:auto}.mapbox{height:clamp(240px,48vw,380px)}.card{overflow:visible}.stage{height:clamp(360px,90vw,560px)}}
+@media(max-width:639px){.stage{height:auto;aspect-ratio:420/690}.hint{display:none}}
+@media(max-width:600px){.tl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.chips{grid-column:1/-1;grid-row:1}.nav{width:100%;border-radius:10px;height:46px}}
+/* ---- つながり年表 ---- */
+#tlview{max-width:1700px;margin:0 auto;padding:10px max(2vw,10px) 24px}
+.tlhint{font-size:14px;color:var(--sub);margin:0 0 8px}
+.cbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}.cbar>span{font-size:14px;font-weight:700;color:var(--sub);margin-right:4px}.cbar button{border:2px solid var(--cc);background:var(--card);color:var(--ink);border-radius:99px;min-height:42px;padding:0 16px;font-weight:700;font-size:15px}.cbar button[aria-pressed=true]{background:var(--cc);color:#fff}
+.chartbox{overflow:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+.chartbox svg{display:block;width:100%;min-width:1300px;height:auto}
+.chartbox [data-id]{cursor:pointer}
+.fo{position:fixed;left:0;right:0;bottom:0;z-index:50;padding:0 10px 10px;pointer-events:none}
+.fo[hidden]{display:none}
+.fp{pointer-events:auto;margin:0 auto;background:var(--card);color:var(--ink);border-radius:16px;width:min(1280px,100%);max-height:40dvh;overflow:auto;padding:12px 16px 16px;box-shadow:0 -6px 30px rgba(0,0,0,.3);border:1px solid var(--line)}
+#tlview.docked{padding-bottom:42dvh}
+.fph{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.fph b{font-size:15px;color:var(--sub)}
+.fx{border:1px solid var(--line);background:var(--bg);border-radius:10px;min-height:44px;padding:0 16px;font-weight:700}
+.fg{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1.15fr) 40px minmax(0,1fr);gap:8px;align-items:start}
+.fg.many{grid-template-columns:minmax(0,.9fr) 40px minmax(0,1fr) 40px minmax(0,1.9fr)}
+.fg.many .fcol.ef{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fg.many .fcol.ef h4{grid-column:1/-1}
+.arrowc{margin-top:70px}
+.fcol.mid{position:sticky;top:0;padding-top:26px}
+.fcol{display:flex;flex-direction:column;gap:10px}
+.fcol h4{margin:0;font-size:14px}
+.arrowc{font-size:30px;text-align:center;color:var(--sub)}
+.fc2{border:2px solid var(--sc);border-left-width:9px;border-radius:12px;background:var(--bg);padding:8px 12px;text-align:left;width:100%;font:inherit;color:inherit}
+button.fc2{cursor:pointer}
+button.fc2:hover{background:light-dark(#f3f6f7,#1d313c)}
+.fc2 .y{font-size:13px;font-weight:700;color:var(--sc)}
+.fc2 .t{font-size:17px;font-weight:700;line-height:1.35}
+.fc2 .d{font-size:14px;color:var(--sub)}
+.fc2 .w{font-size:13px;margin-top:4px;padding-top:4px;border-top:1px dashed var(--line)}
+.fc2 .ln{font-size:12px;color:var(--sub)}
+.fmain{border-width:4px;border-left-width:12px;padding:14px 16px}
+.fmain .t{font-size:24px}
+.fmain .d{font-size:16px}
+.fnone{font-size:14px;color:var(--sub);padding:8px}
+.fsame{margin-top:14px;background:light-dark(#fff6d6,#3a3110);border:1px solid #e0b84a;border-radius:12px;padding:10px 12px}
+.fsame h4{margin:0 0 6px;font-size:15px;color:light-dark(#8a6200,#ffd77a)}
+.fsame p{margin:0 0 8px;font-size:15px}
+.fsrow{display:flex;flex-wrap:wrap;gap:8px}
+.fsrow .fc2{width:auto;flex:1 1 200px}
+.fgo{margin-top:12px;border:0;background:var(--navy);color:#fff;border-radius:10px;min-height:44px;padding:0 18px;font-weight:700}
+@media(max-width:760px){.fg,.fg.many{grid-template-columns:minmax(0,1fr)}.fg.many .fcol.ef{grid-template-columns:minmax(0,1fr)}.arrowc{margin-top:0}.fcol.mid{position:static;padding-top:0}.arrowc{transform:rotate(90deg);line-height:1}}
+/* ---- 朝鮮半島と日本 ---- */
+#krview{max-width:1600px;margin:0 auto;padding:12px max(2vw,10px) 24px}
+.krmain{display:grid;grid-template-columns:290px minmax(0,1fr);gap:14px;align-items:start}
+.krlist{display:flex;flex-direction:column;gap:6px;position:sticky;top:10px}
+.krlist button{display:grid;grid-template-columns:34px minmax(0,1fr);gap:2px 8px;align-items:center;text-align:left;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:7px 10px;min-height:52px}
+.krlist button .no{grid-row:1/3;font-size:22px;font-weight:700;color:var(--sub);text-align:center}
+.krlist button .ty{font-size:12px;color:var(--sub)}
+.krlist button .tt{font-size:15px;font-weight:700;line-height:1.3}
+.krlist button[aria-current=true]{border-color:var(--navy);background:light-dark(#eaf1f5,#1d313c);box-shadow:inset 6px 0 0 var(--navy)}
+.krlist button[aria-current=true] .no{color:var(--navy)}
+.krmap{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#c9dcea}
+.krmap svg{display:block;width:100%;height:auto}
+.krleg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--sub);margin:8px 2px}
+.krleg span{display:flex;align-items:center;gap:6px}
+.krleg svg{width:34px;height:20px;border:1px solid #9aa5ab;border-radius:3px}
+.krtxt{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px}
+.krtxt h3{margin:0 0 6px;font-size:clamp(19px,2vw,24px);display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.krtxt h3 small{font-size:15px;color:var(--sub);font-weight:700}
+.krchip{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:2px 12px;font-size:14px;font-weight:700;color:#1b2a31}
+.krpol{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:10px 0;font-size:15px;background:var(--chip);border-radius:10px;padding:8px 12px}
+.krpol b{color:var(--sub);font-size:13px;align-self:center}
+.krtxt p{margin:6px 0 0;font-size:16px;line-height:1.75}
+.krnav{display:flex;gap:8px;margin-top:12px}
+.krnav button{border:0;background:var(--navy);color:#fff;border-radius:10px;min-height:44px;padding:0 18px;font-weight:700}
+.krnav button:disabled{opacity:.3}
+.kpop{opacity:0;transform:scale(.2);transform-box:view-box;transition:opacity .25s,transform .45s cubic-bezier(.3,1.7,.5,1)}.kpop.on{opacity:1;transform:scale(1)}.kpop.on.gblink{animation:gblink 1.2s ease-in-out infinite}
+.kfade{opacity:0;transition:opacity .5s}.kfade.on{opacity:1}
+.kflow{animation:kflow 1.4s linear infinite}
+.gblink{animation:gblink 1.2s ease-in-out infinite}
+@keyframes gblink{0%,100%{opacity:1}50%{opacity:0}}
+@keyframes kflow{to{stroke-dashoffset:-56}}
+.kflow:not([stroke-dasharray]){stroke-dasharray:none;animation:none}
+@media(prefers-reduced-motion:reduce){.kflow,.gblink{animation:none}}
+@media(max-width:900px){.krmain{grid-template-columns:minmax(0,1fr)}.krlist{position:static;flex-direction:row;overflow-x:auto;padding-bottom:6px}.krlist button{flex:none;min-width:150px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hd"><h1 id="h1">列強の世界分割と同盟の組みかえ</h1><span class="lec" id="lec">歴史総合 第22講「帝国主義の発展」ふりかえり</span></div>
+  <div class="tabs" role="tablist"><button role="tab" data-t="rel" aria-selected="true">関係図と地図</button><button role="tab" data-t="tl" aria-selected="false">つながり年表（第17〜22講）</button><button role="tab" data-t="kr" aria-selected="false">朝鮮半島と日本</button></div>
+</header>
+
+<section id="viewer">
+  <div class="main">
+    <div class="left">
+      <div class="bar">
+        <button class="tog" id="fix" aria-pressed="false"><i></i>国を動かないようにする</button>
+        <div class="lg"><span><b class="sw" style="border-color:var(--ally)"></b>同盟</span><span><b class="sw" style="border-color:var(--ally);border-top-style:dashed"></b>協商・協調</span><span><b class="sw" style="border-color:var(--red)"></b>対立</span><span><b class="sw" style="border-color:var(--red);border-top-style:dotted"></b>競争・警戒</span></div>
+      </div>
+      <div class="stage"><div id="rel"></div><div class="hint">線やラベルを押すと、右にその舞台の地図が出ます</div></div>
+    </div>
+    <div class="right">
+      <div class="mapbox"><svg id="msv" aria-label="地図"></svg><div class="mmsg" id="mmsg">地図を読み込んでいます…</div><span class="mcap" id="mcap"></span></div><div class="mleg" id="mleg"></div>
+      <aside class="card" id="card" aria-live="polite"></aside>
+    </div>
+  </div>
+  <div class="tl" id="tl">
+    <button class="nav" id="prev" aria-label="前の出来事">◀</button>
+    <div class="chips" id="chips"></div>
+    <button class="nav" id="next" aria-label="次の出来事">▶</button>
+  </div>
+  <p class="note" id="note">地図は現在の国境線で塗り分けた概略図です。支配の年は「支配がおよんだ目安」で、うすい色は沿岸部の拠点や保護国など支配が部分的な段階を表します。←→キーでも年表を進められます。</p>
+</section>
+
+<section id="krview" hidden>
+  <div class="krmain">
+    <nav class="krlist" id="krlist" aria-label="出来事を選ぶ"></nav>
+    <div>
+      <div class="krmap" id="krmap"></div>
+      <div class="krleg" id="krleg"></div>
+      <div class="krtxt" id="krtxt" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+<section id="tlview" hidden>
+  <p class="tlhint">札を押すと、つながる出来事への矢印が点滅し、下に「きっかけ・その結果・同じころ」の札がまとまって出ます。国のボタンを押すと、その国が関わる出来事が光ります。複数の国を同時に選べ、もう一度押すとその国だけ消えます。</p>
+  <div class="cbar" id="cbar"></div>
+  <div class="chartbox" id="chartbox"></div>
+  <div class="fo" id="fo" hidden><div class="fp" role="dialog" aria-label="出来事のつながり" id="fp"></div></div>
+</section>
+
+<script>window.echarts={registerMap:function(n,g){window.__WORLD=g}};</script>
+<script src="https://cdn.jsdelivr.net/npm/echarts@4.9.0/map/js/world.js"></script>
+<script>
+{
+const PW={英:['イギリス','#c94f4f'],仏:['フランス','#3d6db5'],独:['ドイツ','#4b4b4b'],露:['ロシア','#7b5ea7'],米:['アメリカ','#2a9d8f'],日:['日本','#e07b39'],葡:['ポルトガル','#5c9a4a'],伊:['イタリア','#b39a2e'],西:['スペイン','#e2b33c'],白:['ベルギー','#c77fb4'],蘭:['オランダ','#86a9c4'],墺:['オーストリア','#9a6a4b'],土:['オスマン帝国','#d2bf8f'],清:['清','#e3d2b4'],ブ:['ブール人の国','#8a6d3b'],エ:['エチオピア','#4f7a3a'],フ:['フィリピン独立運動','#3f7f8c'],ハ:['ハワイ王国','#b0644a'],朝:['朝鮮（韓国）','#5a7d9a']};
+const NODEC={清:'#a8884c'};
+const LAND='#ece6d6';
+const D=[
+['United Kingdom','イギリス',[['英',0]]],['Ireland','アイルランド',[['英',0]]],['France','フランス',[['仏',0]]],['Germany','ドイツ',[['独',0]]],['Russia','ロシア',[['露',0]]],['United States','アメリカ',[['米',0]]],['Japan','日本',[['日',0]]],['Italy','イタリア',[['伊',0]]],['Spain','スペイン',[['西',0]]],['Portugal','ポルトガル',[['葡',0]]],['Belgium','ベルギー',[['白',0]]],['Netherlands','オランダ',[['蘭',0]]],
+['Austria','オーストリア',[['墺',0]]],['Hungary','ハンガリー',[['墺',0]]],['Czech Rep.','チェコ',[['墺',0]]],['Slovakia','スロバキア',[['墺',0]]],['Slovenia','スロベニア',[['墺',0]]],['Croatia','クロアチア',[['墺',0]]],['Bosnia and Herz.','ボスニア',[['墺',0]]],
+['Finland','フィンランド',[['露',0]]],['Ukraine','ウクライナ',[['露',0]]],['Belarus','ベラルーシ',[['露',0]]],['Lithuania','リトアニア',[['露',0]]],['Latvia','ラトビア',[['露',0]]],['Estonia','エストニア',[['露',0]]],['Georgia','ジョージア',[['露',0]]],['Armenia','アルメニア',[['露',0]]],['Azerbaijan','アゼルバイジャン',[['露',0]]],['Kazakhstan','カザフスタン',[['露',0]]],['Uzbekistan','ウズベキスタン',[['露',0]]],['Turkmenistan','トルクメニスタン',[['露',0]]],['Kyrgyzstan','キルギス',[['露',0]]],['Tajikistan','タジキスタン',[['露',0]]],
+['Turkey','トルコ',[['土',0]]],['Syria','シリア',[['土',0]]],['Iraq','イラク',[['土',0]]],['Lebanon','レバノン',[['土',0]]],['Israel','イスラエル',[['土',0]]],['Palestine','パレスチナ',[['土',0]]],['Jordan','ヨルダン',[['土',0]]],
+['China','中国',[['清',0]]],['Mongolia','モンゴル',[['清',0]]],['Taiwan','台湾',[['清',0],['日',1895]]],['Korea','朝鮮',[['日',1905,1],['日',1910]]],['Dem. Rep. Korea','朝鮮',[['日',1905,1],['日',1910]]],
+['India','インド',[['英',0]]],['Pakistan','パキスタン',[['英',0]]],['Bangladesh','バングラデシュ',[['英',0]]],['Sri Lanka','スリランカ',[['英',0]]],['Myanmar','ビルマ',[['英',0,1],['英',1886]]],['Malaysia','マレー',[['英',0,1],['英',1896]]],['Brunei','ブルネイ',[['英',1888]]],
+['Vietnam','ベトナム',[['仏',0,1],['仏',1884]]],['Cambodia','カンボジア',[['仏',0]]],['Lao PDR','ラオス',[['仏',1893]]],['Indonesia','インドネシア',[['蘭',0,1],['蘭',1904]]],['Philippines','フィリピン',[['西',0],['米',1898]]],
+['Australia','オーストラリア',[['英',0]]],['New Zealand','ニュージーランド',[['英',0]]],['Canada','カナダ',[['英',0]]],['New Caledonia','ニューカレドニア',[['仏',0]]],['Fr. Polynesia','タヒチなど',[['仏',1880]]],
+['Cuba','キューバ',[['西',0],['米',1898,1]]],['Puerto Rico','プエルトリコ',[['西',0],['米',1898]]],
+['Egypt','エジプト',[['土',0,1],['英',1882]]],['Libya','リビア',[['土',0],['伊',1912]]],['Tunisia','チュニジア',[['仏',1881]]],['Algeria','アルジェリア',[['仏',0]]],['Morocco','モロッコ',[['仏',1904,1],['仏',1912]]],['W. Sahara','西サハラ',[['西',1884]]],['Mauritania','モーリタニア',[['仏',1903]]],
+['Senegal','セネガル',[['仏',0,1],['仏',1890]]],['Gambia','ガンビア',[['英',0,1],['英',1888]]],['Guinea-Bissau','ギニアビサウ',[['葡',0,1],['葡',1886]]],['Guinea','ギニア',[['仏',1882,1],['仏',1898]]],['Sierra Leone','シエラレオネ',[['英',0,1],['英',1896]]],['Côte d\'Ivoire','コートジボワール',[['仏',1885,1],['仏',1893]]],['Ghana','ガーナ',[['英',0,1],['英',1901]]],['Togo','トーゴ',[['独',1884]]],['Benin','ベナン',[['仏',1883,1],['仏',1894]]],['Nigeria','ナイジェリア',[['英',0,1],['英',1900]]],
+['Mali','マリ',[['仏',1892]]],['Burkina Faso','ブルキナファソ',[['仏',1896]]],['Niger','ニジェール',[['仏',1900]]],['Chad','チャド',[['仏',1900]]],['Cameroon','カメルーン',[['独',1884]]],['Central African Rep.','中央アフリカ',[['仏',1894]]],['Gabon','ガボン',[['仏',0,1],['仏',1885]]],['Congo','コンゴ（仏領）',[['仏',1885]]],['Eq. Guinea','赤道ギニア',[['西',0,1],['西',1900]]],['Dem. Rep. Congo','コンゴ自由国',[['白',1885]]],
+['Angola','アンゴラ',[['葡',0,1],['葡',1891]]],['Namibia','南西アフリカ',[['独',1884]]],['South Africa','南アフリカ',[['英',0,1],['英',1902]]],['Botswana','ボツワナ',[['英',1885]]],['Lesotho','レソト',[['英',0]]],['Swaziland','スワジランド',[['英',1902]]],['Zimbabwe','南ローデシア',[['英',1890]]],['Zambia','北ローデシア',[['英',1891]]],['Malawi','マラウイ',[['英',1891]]],['Mozambique','モザンビーク',[['葡',0,1],['葡',1891]]],
+['Tanzania','ドイツ領東アフリカ',[['独',1885]]],['Rwanda','ルワンダ',[['独',1890]]],['Burundi','ブルンジ',[['独',1890]]],['Uganda','ウガンダ',[['英',1894]]],['Kenya','ケニア',[['英',1895]]],['Somalia','ソマリア',[['伊',1889,1],['伊',1905]]],['Djibouti','ジブチ',[['仏',0,1],['仏',1884]]],['Eritrea','エリトリア',[['伊',1890]]],
+['Sudan','スーダン',[['英',1899]]],['S. Sudan','南スーダン',[['英',1899]]],['Madagascar','マダガスカル',[['仏',1885,1],['仏',1896]]]
+];
+const FREE={Ethiopia:1,Liberia:1};
+const MK=[
+['ハワイ',-157.8,21.3,[['米',1898]]],['グアム',144.8,13.4,[['米',1898]]],['マーシャル諸島',171,7.1,[['独',1885]]],['カロリン諸島',150,7.4,[['独',1899]]],['マリアナ諸島',145.7,15.2,[['独',1899]]],['ニューギニア北東部',146,-5.5,[['独',1884]]],
+['膠州湾',120.3,36.1,[['独',1898]],'b'],['旅順・大連',121.3,38.9,[['露',1898,1905],['日',1905]],'l'],['威海衛',122.1,37.5,[['英',1898]]],['香港・九竜',114.2,22.3,[['英',0]]],['広州湾',110.4,21.2,[['仏',1899]]],
+['トランスヴァール',28.2,-25.7,[['ブ',0,1902]]],['オレンジ自由国',26.2,-29.1,[['ブ',0,1902]]]
+];
+const CITY={カイロ:[31.24,30.04],ケープタウン:[18.42,-33.92],カルカッタ:[88.36,22.57],ベルリン:[13.4,52.52],イスタンブル:[28.98,41.01],バグダード:[44.36,33.31],ロンドン:[-0.13,51.5],パリ:[2.35,48.86],ペテルブルク:[30.3,59.9],ウィーン:[16.37,48.2],ローマ:[12.5,41.9],東京:[139.7,35.7],ダカール:[-17.44,14.69],ジブチ:[43.15,11.59],ハルトゥーム:[32.53,15.6]};
+const BB={af:[-20,-36,55,38],ne:[5,15,50,42],eu:[-12,35,45,62],cn:[100,15,135,45],world:[-170,-45,180,72],saf:[8,-36,42,-14],me:[-5,-36,95,56],pac:[110,-15,180,25],naf:[-15,20,40,56],ea:[112,28,145,50],eme:[-12,20,100,62],south:[20,18,135,62],alsace:[-6,42,22,56],eue:[-12,22,145,62],horn:[24,0,56,24],pacw:[100,-22,218,38],haw:[168,4,250,46],phil:[112,3,132,22],eaw:[98,18,148,55]};
+const L=(n,c,o,ls)=>({n,c,o,ls});
+// 場面（地図＋解説）。年表の出来事と、関係図の線の両方から呼び出す
+const SC={
+start:{y:1880,t:'1880年ごろ：アフリカの内陸は「空白地帯」？',r:'アフリカ',f:'af',
+ b:'アフリカでヨーロッパが押さえていたのは、沿岸部の港や拠点が中心でした（地図のうすい色）。内陸はヨーロッパ側から見て「空白地帯」とよばれましたが、実際には王国や人々の暮らしがありました。',
+ ch:['重化学工業の発展（<b>第２次産業革命</b>）','工業製品の市場・原料・投資先がほしい','アジア太平洋・アフリカへ（<b>帝国主義</b>）']},
+egypt:{y:1882,t:'イギリス、エジプトを占領',r:'アフリカ',f:'ne',
+ b:'スエズ運河をもつエジプトを<b>イギリス</b>が占領しました。ロスチャイルド家などの<b>金融資本</b>が資金を出して支えています。インドへの近道を守る拠点となり、のちのアフリカ縦断政策の北の起点（カイロ）になります。アフリカでの英仏の競争が本格化していきます。',
+ hl:['Egypt'],pts:[['スエズ運河',32.55,30.6,'英'],['カイロ',31.24,30.04,'英']],
+ ch:['スエズ運河＝インドへの近道','英がエジプトを占領','縦断政策の起点カイロ']},
+sankoku:{y:1882,t:'ビスマルク外交と三国同盟',r:'ヨーロッパ',f:'eu',
+ b:'ドイツの宰相<b>ビスマルク</b>は、普仏戦争（1870〜71年）に敗れたフランスが仕返ししてこないよう、フランスを孤立させる同盟網をつくりました。オーストリア・イタリアとの<b>三国同盟</b>（1882年）を結び、ロシアとも条約で友好を保ちました。',
+ ln:[L('三国同盟',['ベルリン','ウィーン','ローマ'],'独'),L('',['ベルリン','ペテルブルク'],'露')],pts:[['パリ（孤立）',2.35,48.86,'x']],
+ ch:['普仏戦争でドイツが勝利','フランスの仕返しを警戒','フランスを孤立させる同盟網']},
+alsace:{y:1871,t:'普仏戦争の遺恨：アルザス・ロレーヌ',r:'ヨーロッパ',f:'alsace',
+ b:'普仏戦争（1870〜71年）に敗れたフランスは、鉄や石炭の豊かな<b>アルザス・ロレーヌ</b>をドイツに奪われました。フランスでは取り返そうとする声が強く、独仏の対立は第一次世界大戦まで続きます。',
+ pts:[['アルザス・ロレーヌ',7,48.7,'x'],['パリ',2.35,48.86,'仏'],['ベルリン',13.4,52.52,'独']],
+ ch:['普仏戦争でフランスが敗北','アルザス・ロレーヌを失う','独仏の対立が続く']},
+south:{y:1880,t:'ロシアの南下政策とイギリス',r:'ユーラシア',f:'south',
+ b:'凍らない港を求めて南へ勢力をのばす<b>ロシアの南下政策</b>は、バルカン半島・中央アジア（アフガニスタン）・東アジア（満州）の各地でイギリスの利害とぶつかりました。とくにインドに近づくロシアを、イギリスは強く警戒しました。',
+ ln:[L('',[[37,55],[29,42]],'露'),L('',[[63,47],[67,35]],'露'),L('',[[110,52],[124,42]],'露')],
+ pts:[['バルカン半島',22,43,'x'],['アフガニスタン',66,34,'x'],['満州',125,44,'x'],['インド',78,22,'英']],
+ ch:['ロシアは凍らない港を求めて南へ','バルカン・中央アジア・東アジアで英とぶつかる','英は「インドへの道」を守りたい']},
+berlin:{y:1884,t:'ベルリン会議（1884〜85年）',r:'アフリカ',f:'af',
+ b:'<b>ビスマルク</b>の提唱で開かれ、アフリカ分割のルールを決めました。<b>先に占領した国の領有権を認める</b>とされたため、各国は競って内陸まで進みます。マラリアの薬<b>キニーネ</b>の実用化も内陸進出を支えました。コンゴはベルギー国王の私有地（コンゴ自由国）とされました。',
+ hl:['Dem. Rep. Congo','Cameroon','Togo','Namibia','Tanzania'],
+ ch:['「先に占領した国の領有権を認める」','内陸まで分割が一気に進む','アフリカの人々は会議に加わっていない']},
+welt:{y:1890,t:'ヴィルヘルム２世、ビスマルクを解任',r:'ヨーロッパ',f:'eu',
+ b:'1888年に即位した<b>ヴィルヘルム２世</b>は、1890年にビスマルクを解任し、ロシアとの再保障条約も更新しませんでした。植民地が少なかったドイツは、急速な工業化を背景に、イギリスに対抗する<b>世界政策</b>へ転じます。',
+ pts:[['ベルリン',13.4,52.52,'独'],['ペテルブルク',30.3,59.9,'露']],
+ ch:['ビスマルクを解任','ロシアとの条約が切れる','イギリスに対抗する世界政策へ']},
+rofutsu:{y:1891,t:'露仏同盟（1891〜94年）',r:'ヨーロッパ',f:'eu',
+ b:'ドイツとの条約が切れたロシアと、ビスマルク外交で孤立していたフランスが接近し、<b>露仏同盟</b>を結びました。ドイツは東西からはさまれる形になります。',
+ ln:[L('露仏同盟',['パリ','ペテルブルク'],'露')],pts:[['ベルリン',13.4,52.52,'独']],
+ ch:['独露の条約が切れる','孤立していた仏が露に接近','ドイツは東西からはさまれる']},
+jouyaku:{y:1894,t:'イギリス、日本の条約改正に応じる',r:'東アジア',f:'eue',
+ b:'1894年、イギリスは日英通商航海条約で、列強の中で最初に<b>領事裁判権の撤廃</b>に応じました。東アジアでロシアの南下を警戒するイギリスにとって、日本は重要な相手になりつつありました。',
+ ln:[L('',['ロンドン','東京'],'英')],pts:[['ロンドン',-0.13,51.5,'英'],['東京',139.7,35.7,'日']],
+ ch:['ロシアの南下を警戒','英が条約改正に応じる','日英が接近（のちの日英同盟へ）']},
+kansho:{y:1895,t:'三国干渉と東アジアの対立',r:'東アジア',f:'ea',
+ b:'日清戦争に勝った日本に対し、<b>ロシア・フランス・ドイツ</b>は遼東半島を清に返すよう求めました（三国干渉）。ところが1898年、その遼東半島の旅順・大連をロシアが租借し、日露の対立が深まります。<br>※ドイツは東アジアではロシア側に立ちましたが、ヨーロッパではフランスと対立したままでした。',
+ pts:[['遼東半島',122.3,40.2,'x']],
+ ch:['日清戦争で日本が勝つ','露・仏・独が遼東半島の返還を求める','ロシアが旅順・大連を租借（日露対立）']},
+china:{y:1898,t:'中国分割と「門戸開放」',r:'中国',f:'cn',
+ b:'日清戦争の後、列強は清から<b>租借地</b>や鉄道の権利を得て、沿岸部を勢力範囲にしました。ロシアが租借した旅順・大連は、日本が三国干渉で返した遼東半島の一部で、日露の対立が深まります。分割に加わらなかった<b>アメリカ</b>は「<b>門戸開放</b>・機会均等」を主張しました（1899年）。',
+ ch:['日清戦争で清の弱さが表に出る','列強が租借地・勢力範囲を設定','出遅れた米は門戸開放を主張']},
+beisei:{y:1898,t:'アメリカ＝スペイン（米西）戦争',r:'中南米・太平洋',f:'world',
+ b:'キューバの独立運動をきっかけに<b>米西戦争</b>が起こりました。勝ったアメリカは<b>プエルトリコ・グアム・フィリピン</b>を獲得し、キューバを保護国にします。同じ年に<b>ハワイ</b>の併合も強行しました。フィリピンでは独立運動をおさえて植民地にし、カリブ海では「<b>棍棒外交</b>」で影響力を強めていきます。',
+ hl:['Cuba','Puerto Rico','Philippines'],pts:[['キューバ',-79.5,21.8,'米'],['プエルトリコ',-66.5,18.2,'米'],['グアム',144.8,13.4,'米'],['フィリピン',121,14.6,'米'],['ハワイ',-157.8,21.3,'米']],
+ ch:['キューバの独立運動','米西戦争でアメリカが勝つ','カリブ海と太平洋へ進出']},
+fashoda:{y:1898,t:'ファショダ事件：「縦」と「横」の衝突',r:'アフリカ',f:'af',
+ b:'イギリスの<b>アフリカ縦断政策</b>（カイロ〜ケープタウン）と、フランスの<b>アフリカ横断政策</b>（サハラ〜ジブチ）が、スーダンの<b>ファショダ</b>でぶつかりました。戦争寸前になりましたが、<b>フランスが譲歩</b>しました。のちに英仏は、エジプトとモロッコの「交換」で手を結びます（英仏協商）。',
+ ln:[L('縦断政策',['カイロ','ハルトゥーム',[32.58,0.35],[31.05,-17.8],'ケープタウン'],'英'),L('横断政策',['ダカール',[-3,16.8],[15,13],[32.07,9.89],'ジブチ'],'仏',1)],
+ pts:[['ファショダ',32.07,9.89,'x','l'],['カイロ',31.24,30.04,'英'],['ケープタウン',18.42,-33.92,'英'],['ジブチ',43.15,11.59,'仏'],['モロッコ',-6.5,31.8,'仏']],
+ ch:['英は「縦」、仏は「横」に拡大','交わるスーダンで衝突','仏が譲歩 → のちの英仏協商へ']},
+boer:{y:1899,t:'南アフリカ（ブール）戦争（1899〜1902年）',r:'アフリカ',f:'saf',
+ b:'ケープ植民地首相を務めた<b>セシル・ローズ</b>は縦断政策を推し進めました。イギリスは、金やダイヤモンドの出るブール人（オランダ系移民の子孫）の国、トランスヴァール共和国とオレンジ自由国を<b>南アフリカ（ブール）戦争</b>で攻め、苦戦の末に併合しました。',
+ pts:[['ケープタウン',18.42,-33.92,'英']],
+ ch:['縦断政策と金・ダイヤモンド','ブール人の国を攻撃','苦戦の末、1902年に併合']},
+b3:{y:1899,t:'ドイツの3B政策とイギリスの3C政策',r:'ヨーロッパ・中東',f:'me',
+ b:'ドイツはオスマン帝国からバグダード鉄道を建設する権利を得て、<b>ベルリン・ビザンティウム（イスタンブル）・バグダード</b>を結ぶ<b>3B政策</b>を進めました。ペルシア湾まで鉄道がのびれば、イギリスのインドへの道をおびやかします。イギリスの<b>カイロ・ケープタウン・カルカッタ</b>を結ぶ<b>3C政策</b>とぶつかり、英独の対立が深まりました。',
+ ln:[L('3B政策',['ベルリン','イスタンブル','バグダード',[47.8,30.5]],'独'),L('3C政策',['カイロ','ケープタウン','カルカッタ','カイロ'],'英')],
+ pts:[['ベルリン',13.4,52.52,'独'],['イスタンブル',28.98,41.01,'独'],['バグダード',44.36,33.31,'独'],['カイロ',31.24,30.04,'英'],['ケープタウン',18.42,-33.92,'英'],['カルカッタ',88.36,22.57,'英']],
+ ch:['独が中東へ鉄道を計画','英のインドへの道とぶつかる','英独の対立が深まる']},
+nanyo:{y:1899,t:'ドイツ、太平洋の島々へ',r:'太平洋',f:'pac',
+ b:'ドイツは1880年代にニューギニア北東部やマーシャル諸島を手に入れ、1899年には米西戦争に敗れたスペインから<b>カロリン諸島・マリアナ諸島</b>を買い取りました。これら<b>赤道以北の島々</b>は、第一次世界大戦後に日本が統治する「<b>南洋諸島</b>」になります。イギリス（オーストラリア・ニュージーランド）やフランス（タヒチ）に続き、ドイツやアメリカが太平洋に進出しました。',
+ ch:['植民地の少ないドイツ','スペインから島々を買う','のちの「南洋諸島」']},
+nichiei:{y:1902,t:'日英同盟',r:'ヨーロッパ・東アジア',f:'eue',
+ b:'どの国とも同盟しない「光栄ある孤立」を続けてきたイギリスは、南アフリカ戦争で苦戦し、満州へのロシアの南下をおさえるため方針を変えて、<b>日本と同盟</b>を結びました。',
+ ln:[L('日英同盟',['ロンドン','東京'],'英')],pts:[['ロンドン',-0.13,51.5,'英'],['東京',139.7,35.7,'日'],['満州',125,44,'x']],
+ ch:['英は南ア戦争で苦戦','ロシアの南下を警戒','孤立をやめて日本と同盟']},
+eifutsu:{y:1904,t:'英仏協商',r:'アフリカ・ヨーロッパ',f:'naf',
+ b:'ファショダ事件の後、英仏は歩み寄り、<b>エジプトはイギリス、モロッコはフランス</b>の優越を認め合う<b>英仏協商</b>を結びました。植民地の争いを整理した両国にとって、共通の警戒相手は台頭するドイツでした。',
+ hl:['Egypt','Morocco'],ln:[L('英仏協商',['ロンドン','パリ'],'英')],pts:[['エジプト→英',29,26.5,'英'],['モロッコ→仏',-6.5,31.8,'仏'],['ベルリン',13.4,52.52,'独']],
+ ch:['ファショダで衝突','エジプトとモロッコを「交換」','英仏が接近（ドイツを警戒）']},
+nichiro:{y:1904,t:'日露戦争（1904〜05年）',r:'東アジア',f:'ea',
+ b:'満州・朝鮮をめぐって日本とロシアが開戦しました。日本は戦費の多くを外債（外国からの借金）にたより、ロスチャイルド家などの<b>金融資本</b>も引き受けに協力しました。敗れたロシアの東アジアへの南下は、いったん止まります。',
+ pts:[['旅順',121.3,38.8,'日'],['奉天',123.4,41.8,'x']],
+ ch:['満州・朝鮮をめぐる対立','金融資本も日本の借金を引き受ける','ロシアの南下がいったん止まる']},
+kyoyaku:{y:1907,t:'日露協約',r:'東アジア',f:'ea',
+ b:'日露戦争の後、日本とロシアは1907年に<b>日露協約</b>を結び、満州での互いの勢力範囲（南は日本、北はロシア）を認め合いました。かつての敵どうしが手を結び、英・仏・露・日がドイツと向き合う形が整っていきます。',
+ pts:[['北満州（露）',127,47,'露'],['南満州（日）',123,41.5,'日']],
+ ch:['日露戦争','満州の南北で勢力範囲を確認','日露が協調へ']},
+kyosho:{y:1907,t:'英露協商で「三国協商」が成立',r:'ヨーロッパ・中東',f:'eme',
+ b:'イギリスとロシアは、<b>イラン（ペルシア）・アフガニスタン・チベット</b>での勢力範囲を取り決めて<b>英露協商</b>を結びました。これで英・仏・露の<b>三国協商</b>ができ、独・墺・伊の<b>三国同盟</b>と向き合う構図になります（第20講「1907年ごろの国際関係」）。',
+ hl:['Iran','Afghanistan'],ln:[L('英露協商',['ロンドン','ペテルブルク'],'英'),L('',['パリ','ペテルブルク'],'露'),L('',['ベルリン','ウィーン','ローマ'],'独')],
+ pts:[['ロンドン',-0.13,51.5,'英'],['パリ',2.35,48.86,'仏'],['ペテルブルク',30.3,59.9,'露'],['ベルリン',13.4,52.52,'独']],
+ ch:['日露戦争で露の東アジア南下が止まる','英露が中東・中央アジアで妥協','三国協商 vs 三国同盟']},
+union:{y:1910,t:'南アフリカ連邦の成立',r:'アフリカ',f:'saf',
+ b:'イギリスはケープ植民地や旧ブール人の国などをまとめて<b>南アフリカ連邦</b>（自治領）としました。白人中心の政治のもとで非白人を差別する政策が進み、のちの人種隔離政策<b>アパルトヘイト</b>（制度化は1948年）につながります。',
+ hl:['South Africa'],
+ ch:['ブール人の国を併合','白人による自治領','人種隔離政策（アパルトヘイト）へ']},
+ww1:{y:1914,t:'1914年：アフリカ分割の完了、そして大戦へ',r:'世界',f:'af',
+ b:'1912年までにモロッコはフランス、リビアはイタリアのものとなり、<b>エチオピアとリベリア</b>を除くアフリカ全土がヨーロッパの植民地になりました（エチオピアは1896年にイタリア軍を破って独立を守りました）。「空白地帯」がなくなった列強の対立は、同盟の組みかえを経て<b>第一次世界大戦</b>に行きつきます（第23講）。',
+ hl:['Ethiopia','Liberia'],
+ ch:['「空白地帯」がなくなる','三国協商 vs 三国同盟','第一次世界大戦（第23講）']}
+};
+
+Object.assign(SC,{
+af_all:{y:1914,t:'アフリカでは：「縦」と「横」、そして分割の完了',r:'アフリカ',f:'af',
+ b:'ベルリン会議（1884〜85年）の「先に占領した国の領有権を認める」というルールのもと、列強は競って内陸へ進みました。イギリスの<b>縦断政策</b>とフランスの<b>横断政策</b>はスーダンで交わり<b>ファショダ事件</b>に。南ではイギリスがブール人の国と戦い（<b>南アフリカ戦争</b>）、東ではイタリアがエチオピアに敗れました。1914年までに<b>エチオピアとリベリア</b>以外は植民地になります。',
+ ln:[L('縦断政策',['カイロ','ハルトゥーム',[32.58,0.35],[31.05,-17.8],'ケープタウン'],'英'),L('横断政策',['ダカール',[-3,16.8],[15,13],[32.07,9.89],'ジブチ'],'仏',1)],
+ hl:['Ethiopia','Liberia'],pts:[['ファショダ',32.07,9.89,'x','l'],['アドワ',38.9,14.2,'x'],['トランスヴァール',28.2,-25.7,'x','l']],
+ ch:['ベルリン会議：先に占領した者勝ち','英「縦」×仏「横」→ファショダ事件','エチオピアとリベリア以外が植民地に']},
+adwa:{y:1896,t:'アドワの戦い：エチオピアが独立を守る',r:'アフリカ（東部）',f:'horn',
+ b:'イタリアは紅海沿岸のエリトリアを足がかりにエチオピアへ進出しようとしましたが、1896年、皇帝メネリク２世のエチオピア軍が<b>アドワの戦い</b>でイタリア軍に大勝しました。エチオピアは、リベリアとともにアフリカで独立を保った数少ない国になります。',
+ hl:['Ethiopia'],pts:[['アドワ',38.9,14.2,'x'],['エリトリア（伊）',39,16.3,'伊','l'],['アディスアベバ',38.74,9.03,'エ']],
+ ch:['イタリアがエリトリアから進出','アドワでエチオピア軍が大勝','エチオピアは独立を維持']},
+pac_all:{y:1900,t:'太平洋では：遅れてきたドイツとアメリカ',r:'太平洋',f:'pacw',wrap:1,
+ b:'太平洋では、先に<b>イギリス</b>（オーストラリア・ニュージーランド）や<b>フランス</b>（タヒチ）が進出していました。1880年代以降は<b>ドイツ</b>がニューギニア北東部や<b>赤道以北の島々</b>を手に入れ、1898年には<b>アメリカ</b>が米西戦争でフィリピン・グアムを獲得、<b>ハワイ</b>も併合しました。',
+ ch:['英・仏が先に進出','独が島々を買い集める','米が米西戦争とハワイ併合で太平洋国家に']},
+beisei_pac:{y:1898,t:'米西戦争：太平洋のスペイン領が米へ',r:'太平洋',f:'pacw',wrap:1,
+ b:'キューバの独立運動をきっかけに起こった<b>米西戦争</b>で、アメリカはスペイン艦隊をマニラ湾でも破りました。戦後、<b>フィリピン・グアム</b>（とカリブ海のプエルトリコ）を獲得します。残ったカロリン諸島・マリアナ諸島は、翌年スペインからドイツへ売られました。',
+ hl:['Philippines'],pts:[['マニラ',120.98,14.6,'x'],['グアム',144.8,13.4,'米']],
+ ch:['キューバの独立運動','米西戦争（マニラ湾でも戦う）','フィリピン・グアムが米領に']},
+philippine:{y:1899,t:'フィリピンの独立運動とアメリカ',r:'太平洋（フィリピン）',f:'phil',
+ b:'フィリピンの独立運動は、米西戦争中に独立を宣言しました。しかしアメリカはこれを認めず、1899年から戦争となり、アメリカは<b>独立運動をおさえて植民地</b>にしました。スペインからの独立をめざした人々にとって、支配者が入れかわっただけでした。',
+ hl:['Philippines'],pts:[['マニラ',120.98,14.6,'x']],
+ ch:['スペインからの独立を宣言','アメリカは認めず戦争に','アメリカの植民地に']},
+hawaii:{y:1898,t:'ハワイ併合（1898年）',r:'太平洋（ハワイ）',f:'haw',wrap:1,
+ b:'ハワイは王国でしたが、さとうきび農園などを経営するアメリカ系の住民が力を強め、1893年に女王を退位させました。アメリカは1898年に<b>ハワイ併合を強行</b>し、太平洋航路の拠点としました。',
+ pts:[['ハワイ',-157.8,21.3,'x'],['サンフランシスコ',-122.4,37.8,'米']],ln:[L('',[[-122.4,37.8],[-157.8,21.3]],'米')],
+ ch:['アメリカ系の農園主が台頭','1893年に女王を退位させる','1898年にアメリカが併合']},
+ea_all:{y:1907,t:'東アジアでは：清をめぐる列強と、日露の対立',r:'東アジア',f:'eaw',
+ b:'<b>日清戦争</b>で清の弱さが表に出ると、列強は<b>租借地</b>や勢力範囲を設定しました（中国分割）。出遅れた<b>アメリカ</b>は門戸開放を主張します。満州・朝鮮をめぐっては<b>日本とロシア</b>が対立し、日本は<b>日英同盟</b>を後ろだてに<b>日露戦争</b>を戦いました。戦後、日露は協約を結んで協調に転じます。',
+ pts:[['満州',125,44,'x'],['朝鮮',127.5,37.5,'朝']],
+ ch:['日清戦争で清の弱さが表に出る','列強の中国分割・米の門戸開放','日露の対立 → 日露戦争 → 日露協約']},
+nisshin:{y:1894,t:'日清戦争（1894〜95年）',r:'東アジア',f:'ea',
+ b:'朝鮮をめぐって日本と清が戦い、日本が勝利しました。下関条約で日本は<b>台湾</b>や<b>遼東半島</b>などを得ましたが、遼東半島は三国干渉で返すことになります。清の弱さが明らかになり、列強の<b>中国分割</b>が進みました。',
+ pts:[['遼東半島',122.3,40.2,'x'],['朝鮮',127.5,37.5,'朝']],
+ ch:['朝鮮をめぐる日清の対立','日本が勝利（下関条約）','清の弱さが明らかに → 中国分割へ']},
+korea:{y:1910,t:'日本の韓国支配：保護国化から併合へ',r:'東アジア（朝鮮半島）',f:'ea',
+ b:'日露戦争の後、日本は1905年に韓国（大韓帝国）を<b>保護国</b>とし、1910年に<b>韓国併合</b>を行いました。韓国では義兵運動などの抵抗が続きました。',
+ hl:['Korea','Dem. Rep. Korea'],pts:[['漢城',126.98,37.57,'日']],
+ ch:['日露戦争で日本が勝つ','1905年 保護国化','1910年 韓国併合（抵抗も続く）']}
+});
+SC.beisei.f='world';
+SC.hawaii93={y:1893,t:'ハワイ：アメリカ系住民が女王を退位させる',r:'太平洋（ハワイ）',f:'haw',wrap:1,
+ b:'ハワイ王国では、さとうきび農園などを経営するアメリカ系の住民が力を強めていました。1893年、彼らは女王を退位させ、アメリカへの併合をめざします。',
+ pts:[['ハワイ王国',-157.8,21.3,'x'],['サンフランシスコ',-122.4,37.8,'米']],
+ ch:['アメリカ系の農園主が台頭','1893年に女王を退位させる','アメリカへの併合をめざす']};
+SC.korea05={y:1905,t:'日本、韓国を保護国に',r:'東アジア（朝鮮半島）',f:'ea',
+ b:'日露戦争に勝った日本は、1905年に韓国（大韓帝国）の外交権を奪って<b>保護国</b>としました。韓国では義兵運動などの抵抗が起こります。',
+ hl:['Korea','Dem. Rep. Korea'],pts:[['漢城',126.98,37.57,'日']],
+ ch:['日露戦争で日本が勝つ','韓国の外交権を奪う（保護国化）','義兵運動などの抵抗']};
+Object.assign(SC,{
+pac_start:{y:1880,t:'1880年ごろの太平洋',r:'太平洋',f:'pacw',wrap:1,
+ b:'太平洋では、<b>イギリス</b>がオーストラリア・ニュージーランドを、<b>フランス</b>がニューカレドニアやタヒチを支配し、<b>スペイン</b>はフィリピンやグアム、マリアナ諸島・カロリン諸島をもっていました。<b>ハワイ</b>はまだ独立した王国でした。',
+ pts:[['ハワイ王国',-157.8,21.3,'ハ'],['フィリピン（西）',121,14.6,'西'],['グアム（西）',144.8,13.4,'西']],
+ ch:['英・仏が先に進出','スペインの古い植民地が残る','ハワイは独立王国']},
+pac_de:{y:1884,t:'ドイツ、太平洋へ進出',r:'太平洋',f:'pac',
+ b:'植民地の少なかった<b>ドイツ</b>は、1884年にニューギニア北東部を手に入れ（南東部はイギリス）、翌年にはマーシャル諸島も支配しました。1885年にはカロリン諸島をめぐってスペインと対立しましたが、このときはローマ教皇の調停でスペイン領と認められました。',
+ pts:[['ニューギニア北東部',146,-5.5,'独'],['マーシャル諸島',171,7.1,'独'],['カロリン諸島',150,7.4,'x']],
+ ch:['ドイツがニューギニアへ','英とニューギニアを分け合う','カロリン諸島をめぐりスペインと対立']},
+opendoor:{y:1899,t:'アメリカの「門戸開放」',r:'中国',f:'cn',
+ b:'中国分割に出遅れた<b>アメリカ</b>は、1899年に国務長官ジョン＝ヘイの名で、どの国も中国で平等に商売できるよう求める<b>門戸開放・機会均等</b>を列強に呼びかけました。翌年には中国の領土保全も唱えます。',
+ ch:['米は中国分割に出遅れる','門戸開放・機会均等を主張','中国市場への参入をねらう']}
+});
+const EV=[['出発点','start',1880],['エジプト占領','egypt',1882],['三国同盟','sankoku',1882],['ベルリン会議','berlin',1884],['世界政策','welt',1890],['露仏同盟','rofutsu',1891],['中国分割','china',1898],['米西戦争','beisei',1898],['ファショダ事件','fashoda',1898],['南ア戦争','boer',1899],['3B政策','b3',1899],['ドイツ南洋へ','nanyo',1899],['日英同盟','nichiei',1902],['英仏協商','eifutsu',1904],['日露戦争','nichiro',1904],['三国協商','kyosho',1907],['南ア連邦','union',1910],['大戦へ','ww1',1914]];
+// 関係：[国A,国B,種類,開始,終了(含まない),ラベル,場面]
+const ED=[
+['独','墺','ally',1882,9e9,'三国同盟','sankoku'],['独','伊','ally',1882,9e9,'','sankoku'],['墺','伊','ally',1882,9e9,'','sankoku'],
+['独','露','ent',1880,1890,'ビスマルク外交','sankoku'],
+['仏','独','con',1880,9e9,'普仏戦争の遺恨','alsace'],
+['露','仏','ally',1891,9e9,'露仏同盟','rofutsu'],
+['露','独','ent',1895,1899,'三国干渉','kansho'],
+['英','露','con',1880,1907,'南下政策','south'],['英','露','ent',1907,9e9,'英露協商','kyosho'],
+['英','仏','riv',1882,1898,'アフリカで競争','egypt'],['英','仏','con',1898,1904,'ファショダ事件','fashoda'],['英','仏','ent',1904,9e9,'英仏協商','eifutsu'],
+['英','独','riv',1890,1899,'世界政策を警戒','welt'],['英','独','con',1899,9e9,'3B vs 3C','b3'],
+['英','日','ent',1894,1902,'条約改正','jouyaku'],['英','日','ally',1902,9e9,'日英同盟','nichiei'],
+['日','露','con',1895,1904,'三国干渉・満州','kansho'],['日','露','war',1904,1906,'日露戦争','nichiro'],['日','露','ent',1907,9e9,'日露協約','kyoyaku']
+];
+const TY={ally:['同盟','var(--ally)',6,''],ent:['協商・協調','var(--ally)',4,'10 7'],con:['対立','var(--red)',4,''],riv:['競争・警戒','var(--red)',3,'3 7'],war:['戦争','var(--red)',9,'']};
+// 陣営：[開始,終了,左,右,どちらでもない,左の名前,右の名前]
+const CAMP=[
+[0,1882,['独','墺','露'],['仏'],['英','伊','米','日'],'ビスマルク体制','孤立させられた国'],
+[1882,1891,['独','墺','伊','露'],['仏'],['英','米','日'],'ビスマルク体制','孤立させられた国'],
+[1891,1895,['独','墺','伊'],['露','仏'],['英','米','日'],'三国同盟','露仏同盟'],
+[1895,1902,['日','英','米'],['露','仏','独'],['墺','伊'],'東アジア：日本寄り','東アジア：三国干渉の３国'],
+[1902,1907,['日','英','米'],['露','仏'],['独','墺','伊'],'日英同盟の側','露仏同盟の側'],
+[1907,9e9,['英','仏','露','日'],['独','墺','伊'],['米'],'三国協商（＋日本）','三国同盟']
+];
+const GEO={米:[80,300],英:[220,140],仏:[240,340],独:[430,280],伊:[400,450],墺:[580,390],露:[640,110],日:[760,300]};
+const ST={
+英:[[0,'「光栄ある孤立」：どの国とも同盟しない'],[1882,'エジプトを占領、アフリカで拡大'],[1898,'縦断政策・3C政策'],[1902,'孤立をやめ、日本と同盟'],[1904,'フランスと協商'],[1907,'三国協商の一員に']],
+仏:[[0,'ビスマルク外交で孤立'],[1891,'ロシアと同盟して孤立から脱出'],[1898,'横断政策（ファショダで譲歩）'],[1904,'イギリスと協商（モロッコ）'],[1907,'三国協商の一員に']],
+独:[[0,'ビスマルクがフランスを孤立させる'],[1890,'ヴィルヘルム２世の世界政策'],[1899,'3B政策・太平洋へ進出'],[1907,'三国同盟の中心。英仏露に囲まれる']],
+露:[[0,'南下政策'],[1891,'フランスと同盟'],[1898,'旅順・大連を租借、満州へ'],[1904,'日露戦争に敗れる'],[1907,'イギリスと協商、三国協商の一員に']],
+墺:[[0,'バルカン半島でロシアと競う'],[1882,'三国同盟（バルカンでロシアと対立）']],
+伊:[[0,'統一後まもない新しい国'],[1882,'三国同盟（チュニジアをめぐり仏と対立）'],[1912,'リビアを獲得']],
+米:[[0,'南北アメリカ大陸が中心'],[1898,'米西戦争・ハワイ併合で太平洋へ'],[1899,'中国の門戸開放を主張'],[1904,'カリブ海で棍棒外交']],
+日:[[0,'不平等条約の改正をめざす'],[1895,'日清戦争に勝ち、台湾を獲得'],[1902,'日英同盟'],[1904,'日露戦争（外債で戦費を調達）'],[1907,'日露協約で満州の勢力範囲を確認']]
+};
+
+
+// 地域ごとの対立図 [A,B,種類,ラベル,場面]
+const REG={
+af:{st:[['出発点','start',1880],['エジプト占領','egypt',1882],['ベルリン会議','berlin',1884],['アドワの戦い','adwa',1896],['ファショダ事件','fashoda',1898],['南ア戦争','boer',1899],['英仏協商','eifutsu',1904],['南ア連邦','union',1910],['分割の完了','af_all',1914]],
+ pw:{仏:[170,170],英:[560,110],伊:[740,260],エ:[560,330],ブ:[420,470],独:[170,410],白:[340,330]},
+ pn:{仏:[100,110],英:[310,110],伊:[360,360],エ:[140,360],ブ:[270,580],独:[80,470],白:[80,640]},
+ ed:[['英','仏','riv',1882,1898,'アフリカで競争','egypt'],['英','仏','con',1898,1904,'ファショダ事件','fashoda'],['英','仏','ent',1904,9e9,'英仏協商','eifutsu'],
+  ['英','ブ','con',1880,1899,'ブール人の国と対立','boer'],['英','ブ','war',1899,1902,'南ア戦争','boer'],['英','ブ','ent',1902,9e9,'併合→南ア連邦','union'],
+  ['伊','エ','con',1889,1896,'エチオピアへ進出','adwa'],['伊','エ','war',1896,1897,'アドワの戦い','adwa'],
+  ['独','白','ent',1884,1890,'ベルリン会議','berlin']]},
+pac:{st:[['出発点','pac_start',1880],['ドイツ進出','pac_de',1884],['ハワイ女王退位','hawaii93',1893],['米西戦争','beisei_pac',1898],['ハワイ併合','hawaii',1898],['フィリピン','philippine',1899],['ドイツ南洋へ','nanyo',1899],['まとめ','pac_all',1900]],
+ pw:{西:[200,130],独:[200,410],英:[420,500],米:[620,150],フ:[440,330],ハ:[730,430]},
+ pn:{西:[100,140],独:[100,440],英:[110,620],米:[310,130],フ:[250,370],ハ:[330,580]},
+ ed:[['英','独','ent',1884,1899,'ニューギニアを分け合う','pac_de'],['独','西','con',1885,1886,'カロリン諸島で対立','pac_de'],['独','西','ent',1899,9e9,'島々を買収','nanyo'],
+  ['米','西','con',1895,1898,'キューバをめぐる対立','beisei_pac'],['米','西','war',1898,1899,'米西戦争','beisei_pac'],
+  ['米','フ','ent',1898,1899,'ともにスペインと戦う','beisei_pac'],['米','フ','war',1899,1903,'独立運動を鎮圧','philippine'],
+  ['米','ハ','con',1893,1898,'女王を退位させる','hawaii93'],['米','ハ','con',1898,9e9,'ハワイ併合','hawaii']]},
+ea:{st:[['日清戦争','nisshin',1894],['三国干渉','kansho',1895],['中国分割','china',1898],['門戸開放','opendoor',1899],['日英同盟','nichiei',1902],['日露戦争','nichiro',1904],['保護国化','korea05',1905],['日露協約','kyoyaku',1907],['韓国併合','korea',1910]],
+ pw:{露:[300,70],朝:[640,135],日:[740,340],清:[420,310],英:[130,130],独:[110,320],仏:[150,490],米:[440,500]},
+ pn:{露:[200,60],朝:[345,215],日:[320,480],清:[175,330],英:[55,150],独:[50,340],仏:[65,530],米:[190,635]},
+ ed:[['日','清','war',1894,1895,'日清戦争','nisshin'],['日','朝','con',1894,1895,'朝鮮をめぐる争い','nisshin'],
+  ['露','日','con',1895,1898,'三国干渉（露・仏・独）','kansho'],['露','日','con',1898,1904,'満州・朝鮮で対立','china'],['日','露','war',1904,1906,'日露戦争','nichiro'],['日','露','ent',1907,9e9,'日露協約','kyoyaku'],
+  ['露','清','riv',1898,1905,'旅順・大連','china'],['独','清','riv',1898,9e9,'膠州湾','china'],['英','清','riv',1898,9e9,'威海衛・九竜','china'],['仏','清','riv',1899,9e9,'広州湾','china'],['米','清','ent',1899,9e9,'門戸開放','opendoor'],
+  ['英','日','ent',1894,1902,'条約改正','jouyaku'],['英','日','ally',1902,9e9,'日英同盟','nichiei'],
+  ['日','朝','con',1905,1910,'保護国化','korea05'],['日','朝','con',1910,9e9,'韓国併合','korea']]}
+};
+let view='all';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let cur=0,sel=null,fixed=false,pos=null,anim=0,lastNar=null;
+try{fixed=localStorage.getItem('rekkyo-fixed')==='1'}catch(e){}
+const STEPS=()=>view==='all'?EV:REG[view].st;
+const yr=()=>STEPS()[cur][2];
+const idx={all:0,af:0,pac:0,ea:0};
+const col=k=>k==='x'?'#c0392b':k==='ブ'?'#8a6d3b':(PW[k]?PW[k][1]:'#666');
+const nm=k=>PW[k][0];
+const ekey=e=>e[0]+e[1]+e[2];
+const act=y=>ED.filter(e=>e[3]<=y&&y<e[4]);
+
+/* ---------- 関係図 ---------- */
+const NARROW=()=>innerWidth<640;
+const ncol=k=>NODEC[k]||PW[k][1];
+function layout(y){
+  const nar=NARROW();
+  if(view!=='all'){const R=REG[view];return {p:Object.assign({},nar?R.pn:R.pw),c:null,nar}}
+  if(fixed)return {p:Object.assign({},GEO),c:null,nar:false};
+  const c=CAMP.find(c=>c[0]<=y&&y<c[1]),p={};
+  if(nar){
+    const row=(arr,cy)=>{const n=arr.length,sp=n>3?92:110;arr.forEach((k,i)=>p[k]=[210+(i-(n-1)/2)*sp,cy+(n>2?(i%2?38:-30):0)])};
+    row(c[2],140);row(c[3],410);
+    const n=c[4].length;c[4].forEach((k,i)=>p[k]=[210+(i-(n-1)/2)*100,605]);
+    return {p,c,nar};
+  }
+  const place=(arr,cx,dir)=>{
+    const n=arr.length;
+    if(n===4){arr.forEach((k,i)=>p[k]=[cx+(i%2?70:-70),i<2?140:320])}
+    else if(n===3){arr.forEach((k,i)=>p[k]=[cx+(i===1?dir*55:-dir*30),[100,230,360][i]])}
+    else{const ys=n===1?[230]:[150,310];arr.forEach((k,i)=>p[k]=[cx,ys[i]])}
+  };
+  place(c[2],190,-1);place(c[3],650,1);
+  const n=c[4].length;c[4].forEach((k,i)=>p[k]=[420+(i-(n-1)/2)*125,478]);
+  return {p,c,nar};
+}
+function bends(P,A){
+  const bd=A.map(()=>0),grp={};
+  A.forEach((e,i)=>{const k=[e[0],e[1]].sort().join('');(grp[k]=grp[k]||[]).push(i)});
+  for(const k in grp){const g=grp[k];if(g.length>1)g.forEach((i,j)=>{const base=[A[i][0],A[i][1]].sort()[0]===A[i][0]?1:-1;bd[i]=base*(j-(g.length-1)/2)*58})}
+  const inc={};
+  A.forEach((e,i)=>{for(const [n,o] of [[e[0],e[1]],[e[1],e[0]]]){(inc[n]=inc[n]||[]).push({i,n,a:Math.atan2(P[o][1]-P[n][1],P[o][0]-P[n][0])})}});
+  for(const n in inc){
+    const L=inc[n].sort((x,y)=>x.a-y.a);
+    for(let j=1;j<L.length;j++){
+      if(L[j].a-L[j-1].a<.32&&[A[L[j].i][0],A[L[j].i][1]].sort().join('')!==[A[L[j-1].i][0],A[L[j-1].i][1]].sort().join('')){
+        for(const [it,sg] of [[L[j-1],-1],[L[j],1]]){if(!bd[it.i])bd[it.i]=sg*(A[it.i][0]===n?1:-1)*46}
+      }
+    }
+  }
+  return bd;
+}
+// 表示中の関係の一覧：{a,b,ty,lab,sc,key,nw}
+function edges(){
+  const raw=view==='all'?ED:REG[view].ed,y=yr(),py=cur>0?STEPS()[cur-1][2]:y;
+  const on=(e,yy)=>e[3]<=yy&&yy<e[4],k=e=>view+e[0]+e[1]+e[2];
+  return raw.filter(e=>on(e,y)).map(e=>({a:e[0],b:e[1],ty:e[2],lab:e[5],sc:e[6],key:k(e),nw:cur>0&&!on(e,py)}));
+}
+function drawRel(P,camp,nar){
+  const A=edges(),scn=STEPS()[cur][1];
+  const VW=nar?420:840,VH=nar?690:560;
+  let s='<svg viewBox="0 0 '+VW+' '+VH+'" role="img" aria-label="列強の関係図">';
+  if(camp){
+    const bx=nar?[[15,50,390,195],[15,320,390,195]]:[[40,40,300,384],[500,40,300,384]],lx=nar?[[210,40],[210,310]]:[[190,28],[650,28]];
+    s+='<rect x="'+bx[0][0]+'" y="'+bx[0][1]+'" width="'+bx[0][2]+'" height="'+bx[0][3]+'" rx="18" style="fill:var(--campL)"/><rect x="'+bx[1][0]+'" y="'+bx[1][1]+'" width="'+bx[1][2]+'" height="'+bx[1][3]+'" rx="18" style="fill:var(--campR)"/>';
+    s+='<text x="'+lx[0][0]+'" y="'+lx[0][1]+'" text-anchor="middle" font-size="17" font-weight="700" style="fill:var(--ally)">'+esc(camp[5])+'</text><text x="'+lx[1][0]+'" y="'+lx[1][1]+'" text-anchor="middle" font-size="17" font-weight="700" style="fill:var(--sub)">'+esc(camp[6])+'</text>';
+    if(camp[4].length)s+='<text x="'+(VW/2)+'" y="'+(nar?560:440)+'" text-anchor="middle" font-size="13" style="fill:var(--sub)">どちらの側でもない国</text>';
+  }
+  const boxes=Object.values(P).map(([x,yy])=>[x-36,yy-36,x+36,yy+60]);
+  const hit=b=>b[0]<4||b[2]>VW-4||b[1]<4||b[3]>VH-4||boxes.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1]);
+  const bd=bends(P,A.map(e=>[e.a,e.b]));
+  let lines='',labels='';
+  const geo=A.map((e,i)=>{const [x1,y1]=P[e.a],[x2,y2]=P[e.b],L=Math.hypot(x2-x1,y2-y1)||1,nx=-(y2-y1)/L,ny=(x2-x1)/L,cx=(x1+x2)/2+nx*bd[i]*2,cy=(y1+y2)/2+ny*bd[i]*2;return {x1,y1,x2,y2,cx,cy,nx,ny,d:'M'+x1.toFixed(1)+' '+y1.toFixed(1)+'Q'+cx.toFixed(1)+' '+cy.toFixed(1)+' '+x2.toFixed(1)+' '+y2.toFixed(1)}});
+  const isOn=e=>sel===e.key||(!sel&&scn&&e.sc===scn);
+  A.forEach((e,i)=>{
+    const g=geo[i],t=TY[e.ty],on=isOn(e);
+    lines+='<g data-e="'+e.key+'"><path d="'+g.d+'" fill="none" stroke="transparent" stroke-width="24"/>'+(on?'<path d="'+g.d+'" fill="none" stroke="#f0b400" stroke-opacity=".55" stroke-width="'+(t[2]+10)+'" stroke-linecap="round"/>':'')+'<path d="'+g.d+'" fill="none" stroke="'+t[1]+'" stroke-width="'+t[2]+'" stroke-dasharray="'+t[3]+'" stroke-linecap="round"'+(e.nw?' class="eNew"':'')+'/></g>';
+  });
+  A.forEach((e,i)=>{
+    if(!e.lab)return;
+    const lab=nar?e.lab.replace(/ \d{4}$/,''):e.lab,g=geo[i],t=TY[e.ty],on=isOn(e),w=lab.length*14+20;
+    const at=f=>[(1-f)*(1-f)*g.x1+2*(1-f)*f*g.cx+f*f*g.x2,(1-f)*(1-f)*g.y1+2*(1-f)*f*g.cy+f*f*g.y2];
+    let best=null;
+    outer:for(const off of [0,24,-24,44,-44])for(const f of [.5,.38,.62,.28,.72,.2,.8]){const [px,pyy]=at(f),mx=px+g.nx*off,my=pyy+g.ny*off,b=[mx-w/2,my-15,mx+w/2,my+15];if(!hit(b)){best=[mx,my,b];break outer}}
+    if(!best){const [mx,my]=at(.5);best=[mx,my,[mx-w/2,my-15,mx+w/2,my+15]]}
+    boxes.push(best[2]);
+    labels+='<g data-e="'+e.key+'"><rect x="'+(best[0]-w/2).toFixed(1)+'" y="'+(best[1]-15).toFixed(1)+'" width="'+w+'" height="30" rx="15" style="fill:'+(on?'#fff3c4':'var(--card)')+'" stroke="'+t[1]+'" stroke-width="'+(on||e.nw?3:1.5)+'"/><text x="'+best[0].toFixed(1)+'" y="'+(best[1]+5).toFixed(1)+'" text-anchor="middle" font-size="14" font-weight="700" style="fill:'+(on?'#14232b':'var(--ink)')+'">'+esc(lab)+'</text></g>';
+  });
+  s+=lines;
+  for(const k in P){
+    const [x,yy]=P[k],loc='ブエフハ朝清'.includes(k);
+    s+='<g><circle cx="'+x.toFixed(1)+'" cy="'+yy.toFixed(1)+'" r="34" fill="'+ncol(k)+'" stroke="#fff" stroke-width="3"'+(loc?' stroke-dasharray="5 4"':'')+'/><text x="'+x.toFixed(1)+'" y="'+(yy+11).toFixed(1)+'" text-anchor="middle" font-size="31" font-weight="700" fill="#fff">'+k+'</text><text x="'+x.toFixed(1)+'" y="'+(yy+55).toFixed(1)+'" text-anchor="middle" font-size="15" font-weight="700" style="fill:var(--ink)">'+esc(nm(k))+'</text></g>';
+  }
+  s+=labels+'</svg>';
+  $('rel').innerHTML=s;
+}
+let lastView=null;
+function renderRel(){
+  const L2=layout(yr()),to=L2.p;
+  cancelAnimationFrame(anim);
+  if(!pos||RM||L2.nar!==lastNar||view!==lastView){pos=to;lastNar=L2.nar;lastView=view;drawRel(pos,L2.c,L2.nar);return}
+  const from=pos,t0=performance.now(),dur=650;
+  const step=now=>{
+    const u=Math.min(1,(now-t0)/dur),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2,cur2={};
+    for(const k in to){const a=from[k]||to[k];cur2[k]=[a[0]+(to[k][0]-a[0])*e,a[1]+(to[k][1]-a[1])*e]}
+    pos=cur2;drawRel(cur2,L2.c,L2.nar);
+    if(u<1)anim=requestAnimationFrame(step);
+  };
+  anim=requestAnimationFrame(step);
+}
+
+/* ---------- 地図 ---------- */
+const proj=([lo,la])=>{la=Math.max(-84,Math.min(84,la));return [lo*10,-180/Math.PI*Math.log(Math.tan(Math.PI/4+la*Math.PI/360))*10]};
+const r1=v=>Math.round(v*10)/10;
+let paths={},mapOK=false,vb=null,vanim=0;
+function decodeRing(c,off,sc){const r=[];let px=off[0],py=off[1];for(let i=0;i<c.length;i+=2){let x=c.charCodeAt(i)-64,y=c.charCodeAt(i+1)-64;x=(x>>1)^(-(x&1));y=(y>>1)^(-(y&1));x+=px;y+=py;px=x;py=y;r.push([x/sc,y/sc])}return r}
+function initMap(){
+  const g=window.__WORLD;
+  if(!g||!g.features){$('mmsg').textContent='地図データを読み込めませんでした。ネットにつながった状態で開き直してください（関係図と解説はそのまま使えます）。';return}
+  const sc=g.UTF8Scale||1024,enc=!!g.UTF8Encoding;
+  const svg=$('msv');
+  let html='<rect x="-4000" y="-4000" width="12000" height="8000" fill="#cfe1ea"/><g id="cg" stroke="#fff" stroke-linejoin="round">';
+  for(const f of g.features){
+    const geo=f.geometry,name=f.properties&&f.properties.name;if(!geo||!name)continue;
+    let polys=geo.type==='Polygon'?[geo.coordinates]:geo.type==='MultiPolygon'?geo.coordinates:[];
+    const offs=geo.encodeOffsets||[];
+    let pd='';
+    polys.forEach((poly,i)=>poly.forEach((ring,j)=>{
+      let pts=ring;
+      if(enc&&typeof ring==='string'){const o=geo.type==='Polygon'?offs[j]:(offs[i]||[])[j];if(!o)return;pts=decodeRing(ring,o,sc)}
+      if(!pts.length)return;
+      pd+='M'+pts.map(p=>{const q=proj(p);return r1(q[0])+','+r1(q[1])}).join('L')+'Z';
+    }));
+    if(pd)html+='<path data-n="'+esc(name)+'" d="'+pd+'" fill-rule="evenodd"/>';
+  }
+  html+='</g><use href="#cg" transform="translate(3600 0)"/><g id="ov"></g>';
+  svg.innerHTML=html;
+  svg.querySelectorAll('#cg path').forEach(p=>{(paths[p.dataset.n]=paths[p.dataset.n]||[]).push(p)});
+  $('mmsg').hidden=true;mapOK=true;
+  new ResizeObserver(()=>{if(mapOK)drawMap(false)}).observe($('msv'));
+}
+const ownAt=(per,y)=>{let r=null;for(const p of per)if(p[1]<=y)r=p;return r};
+const mkAt=(per,y)=>{for(const p of per){if(p[1]<=y&&y<(p[2]||9e9))return p[0]}return null};
+const mix=(h,a)=>{const p=x=>parseInt(h.slice(x,x+2),16),q=x=>parseInt(LAND.slice(x,x+2),16);return '#'+[1,3,5].map(i=>Math.round(p(i)*a+q(i)*(1-a)).toString(16).padStart(2,'0')).join('')};
+const P2=v=>typeof v==='string'?CITY[v]:v;
+let lastScene=null;
+function targetVB(bb){
+  const a=proj([bb[0],bb[3]]),b=proj([bb[2],bb[1]]);
+  let x=a[0],y=a[1],w=b[0]-a[0],h=b[1]-a[1];
+  const el=$('msv'),W=el.clientWidth||400,H=el.clientHeight||260;
+  const padx=w*.04,pady=h*.06;x-=padx;w+=2*padx;y-=pady;h+=2*pady;
+  if(w/h<W/H){const nw=h*W/H;x-=(nw-w)/2;w=nw}else{const nh=w*H/W;y-=(nh-h)/2;h=nh}
+  return [x,y,w,h];
+}
+function drawMap(animate){
+  if(!mapOK)return;
+  const S=SC[curScene()],y=S.y,hl=S.hl||[],to=targetVB(BB[S.f]),W=$('msv').clientWidth||400,s=to[2]/W;
+  const WR=p=>S.wrap&&p[0]<0?[p[0]+360,p[1]]:p,PJ=p=>proj(WR(p));
+  const fill={},used=new Set();
+  for(const [en,,per] of D){const o=ownAt(per,y);if(o){fill[en]=o[2]?mix(PW[o[0]][1],.38):PW[o[0]][1];used.add(o[0])}}
+  for(const n in paths){paths[n].forEach(p=>p.setAttribute('fill',FREE[n]?'#ffffff':(fill[n]||LAND)))}
+  $('cg').setAttribute('stroke-width',(.6*s).toFixed(2));
+  let o='';
+  const txt=(x,yy,t,fs,c,anc)=>'<text x="'+r1(x)+'" y="'+r1(yy)+'" font-size="'+(fs*s).toFixed(2)+'" font-weight="700" fill="'+c+'" stroke="#fff" stroke-width="'+(3.5*s).toFixed(2)+'" paint-order="stroke" stroke-linejoin="round"'+(anc?' text-anchor="'+anc+'"':'')+'>'+esc(t)+'</text>';
+  for(const n of hl){(paths[n]||[]).forEach(p=>{o+='<path d="'+p.getAttribute('d')+'" fill="none" stroke="#111" stroke-width="'+(2.2*s).toFixed(2)+'"/>'})}
+  for(const n in FREE){(paths[n]||[]).forEach(p=>{o+='<path d="'+p.getAttribute('d')+'" fill="none" stroke="#7a6a4a" stroke-width="'+(1.3*s).toFixed(2)+'"/>'})}
+  const named=new Set((S.pts||[]).map(p=>p[0]));
+  for(const m of MK){const k=mkAt(m[3],y);if(!k||named.has(m[0]))continue;const [x,yy]=PJ([m[1],m[2]]);o+='<rect x="'+r1(x-3.5*s)+'" y="'+r1(yy-3.5*s)+'" width="'+(7*s).toFixed(2)+'" height="'+(7*s).toFixed(2)+'" fill="'+col(k)+'" stroke="#fff" stroke-width="'+(1.2*s).toFixed(2)+'"/>'+(m[4]==='l'?txt(x-6*s,yy+4*s,m[0],11,'#1b2a31','end'):m[4]==='b'?txt(x+6*s,yy+14*s,m[0],11,'#1b2a31'):txt(x+6*s,yy+4*s,m[0],11,'#1b2a31'))}
+  for(const l of (S.ln||[])){
+    const c=col(l.o),pts=l.c.map(P2).map(PJ),d='M'+pts.map(p=>r1(p[0])+','+r1(p[1])).join('L');
+    o+='<path d="'+d+'" fill="none" stroke="'+c+'" stroke-opacity=".35" stroke-width="'+(4*s).toFixed(2)+'" stroke-linejoin="round"/>';
+    o+='<path class="flow" style="--o:'+(-17*s).toFixed(2)+'" d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+(4*s).toFixed(2)+'" stroke-dasharray="'+(10*s).toFixed(2)+' '+(7*s).toFixed(2)+'" stroke-linejoin="round"/>';
+    const a=pts[pts.length-2],b=pts[pts.length-1],ang=Math.atan2(b[1]-a[1],b[0]-a[0]),z=13*s;
+    if(l.c[0]!==l.c[l.c.length-1])o+='<path d="M'+r1(b[0])+','+r1(b[1])+'L'+r1(b[0]-z*Math.cos(ang-.45))+','+r1(b[1]-z*Math.sin(ang-.45))+'L'+r1(b[0]-z*Math.cos(ang+.45))+','+r1(b[1]-z*Math.sin(ang+.45))+'Z" fill="'+c+'"/>';
+    if(l.n){const mi=l.ls!==undefined?l.ls:Math.floor((pts.length-1)/2),p=pts[mi],q=pts[mi+1];o+=txt((p[0]+q[0])/2,(p[1]+q[1])/2-8*s,l.n,14,c,'middle')}
+  }
+  for(const p of (S.pts||[])){
+    const [x,yy]=PJ([p[1],p[2]]),c=col(p[3]);
+    if(p[3]==='x')o+='<circle class="ring" cx="'+r1(x)+'" cy="'+r1(yy)+'" r="'+(6*s).toFixed(2)+'" fill="none" stroke="#c0392b" stroke-width="'+(2*s).toFixed(2)+'"/>';
+    o+='<circle cx="'+r1(x)+'" cy="'+r1(yy)+'" r="'+((p[3]==='x'?6:5)*s).toFixed(2)+'" fill="'+c+'" stroke="#fff" stroke-width="'+(1.6*s).toFixed(2)+'"/>'+(p[4]==='l'?txt(x-9*s,yy+5*s,p[0],15,'#111','end'):txt(x+9*s,yy+5*s,p[0],15,'#111'));
+  }
+  $('ov').innerHTML=o;
+  $('mcap').textContent=S.y+'年の地図：'+S.r;
+  const ownersL=[...used].filter(k=>['英','仏','独','露','米','日','葡','伊','西','白'].includes(k));
+  $('mleg').innerHTML=ownersL.map(k=>'<span><i style="background:'+PW[k][1]+'"></i>'+nm(k)+'</span>').join('')+'<span><i style="background:#fff"></i>独立</span>';
+  cancelAnimationFrame(vanim);
+  const svg=$('msv');
+  if(!animate||!vb||RM){vb=to;svg.setAttribute('viewBox',to.map(r1).join(' '));return}
+  const from=vb,t0=performance.now(),dur=800;
+  const st=now=>{const u=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-u,3);vb=from.map((v,i)=>v+(to[i]-v)*e);svg.setAttribute('viewBox',vb.map(r1).join(' '));if(u<1)vanim=requestAnimationFrame(st)};
+  vanim=requestAnimationFrame(st);
+}
+
+/* ---------- 解説カード ---------- */
+const curScene=()=>{if(sel){const e=edges().find(x=>x.key===sel);if(e)return e.sc}return STEPS()[cur][1]};
+function status(k,y){let r=null,ch=false;for(const s of ST[k])if(s[0]<=y){r=s[1];ch=s[0]===y&&y>1880}return [r,ch]}
+function renderCard(){
+  const S=SC[curScene()],A=edges();
+  let h='';
+  if(sel){const e=A.find(x=>x.key===sel);if(e){const t=TY[e.ty];h+='<div class="relhd"><span>'+esc(nm(e.a))+' ― '+esc(nm(e.b))+'</span><b style="color:'+t[1]+'">'+t[0]+'</b><button class="back" id="back">'+yr()+'年の出来事にもどる'+'</button></div>'}}
+  h+='<div class="yr"><b>'+S.y+'</b><span class="tag">'+esc(S.r)+'</span></div><h2>'+esc(S.t)+'</h2><p>'+S.b+'</p>';
+  h+='<div class="chain">'+S.ch.map((c,i)=>(i?'<i>▼</i>':'')+'<div>'+c+'</div>').join('')+'</div>';
+  h+='<div class="sec"><h3>'+yr()+'年の関係'+'（押すと地図が出ます）</h3><div class="rl">'+A.filter(e=>e.lab).map(e=>{const t=TY[e.ty];return '<button data-e="'+e.key+'"'+(sel===e.key?' aria-current="true"':'')+'><span class="sw" style="border-color:'+t[1]+';border-top-style:'+(e.ty==='riv'?'dotted':t[3]?'dashed':'solid')+'"></span>'+e.a+'―'+e.b+'：'+esc(e.lab)+'（'+t[0]+'）'+(e.nw?' <span class="new">変化</span>':'')+'</button>'}).join('')+'</div></div>';
+  if(view==='all')h+='<details class="sec"><summary>各国の立場（'+yr()+'年）</summary><div class="st">'+Object.keys(GEO).map(k=>{const [s,c]=status(k,yr());return '<span class="k"><i class="dot" style="background:'+PW[k][1]+'"></i>'+k+'</span><span'+(c?' class="chg"':'')+'>'+esc(s)+'</span>'}).join('')+'</div></details>';
+  $('card').innerHTML=h;
+  const b=$('back');if(b)b.onclick=()=>{sel=null;update(true)};
+}
+function renderChips(){
+  $('chips').innerHTML=STEPS().map((e,i)=>'<button data-i="'+i+'"'+(i===cur?' aria-current="true"':'')+'><small>'+e[2]+'</small>'+esc(e[0])+'</button>').join('');
+  const b=$('chips').querySelector('[aria-current]');if(b)b.scrollIntoView({block:'nearest',inline:'center',behavior:RM?'auto':'smooth'});
+  $('prev').disabled=cur===0;$('next').disabled=cur===STEPS().length-1;
+}
+function update(animMap){renderCard();renderRel();const sc=curScene();drawMap(animMap&&sc!==lastScene);lastScene=sc}
+function go(i){cur=Math.max(0,Math.min(STEPS().length-1,i));idx[view]=cur;sel=null;renderChips();update(true)}
+function pick(k){sel=sel===k?null:k;update(true);if(innerWidth<900)document.querySelector('.mapbox').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})}
+function setView(v){
+  idx[view]=cur;view=v;cur=idx[v];sel=null;
+  document.querySelectorAll('.tabs [data-v]').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));
+  const all=v==='all';
+  $('fix').hidden=!all;
+  $('note').textContent=all?'地図は現在の国境線で塗り分けた概略図です。支配の年は「支配がおよんだ目安」で、うすい色は沿岸部の拠点や保護国など支配が部分的な段階を表します。←→キーでも年表を進められます。':'地域ごとの対立と関係を年表で追えます。点線の丸は列強以外の国・人々です。地図は現在の国境線で塗り分けた概略図です。←→キーでも年表を進められます。';
+  renderChips();
+  update(true);
+}
+
+
+$('rel').addEventListener('click',ev=>{const g=ev.target.closest('[data-e]');if(g)pick(g.dataset.e)});
+$('card').addEventListener('click',ev=>{const g=ev.target.closest('.rl [data-e]');if(g)pick(g.dataset.e)});
+$('chips').addEventListener('click',ev=>{const b=ev.target.closest('[data-i]');if(b)go(+b.dataset.i)});
+$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);
+const fx=$('fix');
+fx.setAttribute('aria-pressed',fixed);
+fx.onclick=()=>{fixed=!fixed;fx.setAttribute('aria-pressed',fixed);try{localStorage.setItem('rekkyo-fixed',fixed?'1':'0')}catch(e){}renderRel()};
+addEventListener('resize',()=>{if((innerWidth<640)!==lastNar)renderRel()});
+document.addEventListener('keydown',ev=>{if($('viewer').hidden)return;if(ev.key==='ArrowRight')go(cur+1);if(ev.key==='ArrowLeft')go(cur-1)});
+try{initMap()}catch(err){$('mmsg').textContent='地図を表示できませんでした（関係図と解説はそのまま使えます）。'}
+window.__rel={go:i=>go(i),refresh:()=>{renderChips();update(false)}};
+go(0);
+}
+</script>
+<script>
+// つながり年表（第17〜22講）：データと図の描画
+const TL2=(()=>{
+const ST={1:['東アジアの連鎖','#c0392b'],2:['英露の対立と日本','#7b4fa8'],3:['アフリカの縦と横','#2e8b57'],4:['ドイツの世界政策','#4b4b4b'],5:['日露戦争の衝撃','#d9720f'],6:['協調の網と裏切られた期待','#1f6fb2'],7:['アメリカの登場','#1b9a8c']};
+const LN=[['eu','ヨーロッパ','列強どうし',3],['af','アフリカ・西アジア','',4],['sa','南・東南アジア','',2],['ea','東アジア','日本の対外行動を含む',4],['am','アメリカ・太平洋','',2]];
+// x：置く位置（年）、r：段、yl：表示する年、sm：小さい札
+const EV=[
+{id:'bism',a:'独',ln:'eu',x:1890,r:0,yl:'1890',t:'ビスマルク解任',d:'ドイツが「世界政策」へ',s:4},
+{id:'sib',a:'露',ln:'eu',x:1891,r:1,yl:'1891',t:'シベリア鉄道着工',d:'フランス資本で、ロシアが東アジアへ南下',s:2},
+{id:'rofu',a:'露仏',ln:'eu',x:1891,r:2,yl:'1891〜94',t:'露仏同盟',d:'孤立していた仏が露と結ぶ',s:4},
+{id:'sankyo',a:'英仏露独',ln:'eu',x:1907,r:0,yl:'1907',t:'三国協商',d:'ドイツとの対立軸',s:4},
+{id:'eiro',a:'英露',ln:'eu',x:1907,r:1,yl:'1907',t:'英露協商',d:'対立してきた英露が妥協',s:2},
+{id:'berlin',a:'独英仏',ln:'af',x:1884,r:1,yl:'1884〜85',t:'ベルリン会議',d:'先に占領した国の領有権',s:3},
+{id:'judan',a:'英仏',ln:'af',x:1889,r:0,yl:'1890年代',t:'縦断政策・横断政策の本格化',d:'英はカイロ〜ケープ、仏はサハラ〜ジブチ',s:3},
+{id:'fasho',a:'英仏',ln:'af',x:1898,r:0,yl:'1898',t:'ファショダ事件',d:'英の縦断と仏の横断が衝突',s:3},
+{id:'boer',a:'英',ln:'af',x:1899,r:1,yl:'1899〜1902',t:'南アフリカ戦争',d:'英が苦戦しつつ併合',s:3},
+{id:'b3c',a:'英',ln:'af',x:1899,r:2,yl:'19世紀末〜',t:'3C政策（英）',d:'カイロ・ケープタウン・カルカッタ',s:3},
+{id:'b3',a:'独',ln:'af',x:1899,r:3,yl:'1899〜',t:'3B政策（独）',d:'ベルリン・ビザンティウム・バグダード',s:4},
+{id:'eifu',a:'英仏',ln:'af',x:1904,r:0,yl:'1904',t:'英仏協商',d:'エジプトは英、モロッコは仏',s:3},
+{id:'iran',a:'英露',ln:'af',x:1905,r:1,yl:'1905',t:'イラン立憲革命',d:'英露の介入で挫折',s:5,sm:1},
+{id:'turk',a:'',ln:'af',x:1908.2,r:0,yl:'1908',t:'青年トルコ革命',d:'ミドハト憲法を復活',s:5,sm:1},
+{id:'swadeshi',a:'英',ln:'sa',x:1906,r:0,yl:'1906',t:'スワデーシ・スワラージ',d:'ベンガル分割令に反発して',s:5,sm:1},
+{id:'toyu',a:'日仏',ln:'sa',x:1905,r:1,yl:'1905',t:'東遊運動',d:'ファン＝ボイ＝チャウが来日',s:5},
+{id:'taikyo',a:'日仏',ln:'sa',x:1909.6,r:1,yl:'1909',t:'ファン＝ボイ＝チャウ退去',d:'日本は仏との関係を選ぶ',s:6},
+{id:'sarekat',a:'',ln:'sa',x:1912,r:0,yl:'1912',t:'サレカット・イスラム',d:'オランダからの独立をめざす',s:5,sm:1},
+{id:'jouyaku',a:'日英',ln:'ea',x:1894,r:0,yl:'1894',t:'日英通商航海条約',d:'英が領事裁判権撤廃に応じる',s:2},
+{id:'nisshin',a:'日中',ln:'ea',x:1894,r:1,yl:'1894〜95',t:'日清戦争',d:'下関条約で遼東・台湾',s:1},
+{id:'kansho',a:'日露独仏中',ln:'ea',x:1895,r:2,yl:'1895',t:'三国干渉',d:'露・独・仏が遼東返還を要求',s:1},
+{id:'bunkatsu',a:'中露独英仏',ln:'ea',x:1898,r:1,yl:'1898',t:'中国分割',d:'露は旅順・大連を租借',s:1},
+{id:'giwa',a:'中露',ln:'ea',x:1900,r:0,yl:'1900',t:'義和団戦争',d:'露軍が満洲に居座る',s:1},
+{id:'nichiei',a:'日英',ln:'ea',x:1902,r:1,yl:'1902',t:'日英同盟',d:'ロシアをおさえる利害が一致',s:1},
+{id:'nichiro',a:'日露',ln:'ea',x:1904,r:0,yl:'1904〜05',t:'日露戦争',d:'アジアの国が大国に勝つ',s:1},
+{id:'ports',a:'日露米',ln:'ea',x:1905,r:2,yl:'1905',t:'ポーツマス条約',d:'米の仲介。韓国の指導権',s:1},
+{id:'doumei',a:'中日',ln:'ea',x:1905,r:3,yl:'1905',t:'中国同盟会（東京）',d:'孫文・三民主義',s:5},
+{id:'nichiro_k',a:'日露',ln:'ea',x:1908.3,r:0,yl:'1907',t:'日露協約',d:'満洲・内モンゴルを分け合う',s:6},
+{id:'nichifu',a:'日仏',ln:'ea',x:1908.3,r:1,yl:'1907',t:'日仏協約',d:'フランスとの友好',s:6},
+{id:'kenpo',a:'中',ln:'ea',x:1908.7,r:3,yl:'1908',t:'清の憲法大綱',d:'「立憲国」日本の勝利を見て',s:5},
+{id:'heigo',a:'日',ln:'ea',x:1910,r:2,yl:'1910',t:'韓国併合',d:'1905年の保護国化を経て',s:1},
+{id:'shingai',a:'中',ln:'ea',x:1912,r:1,yl:'1911〜12',t:'辛亥革命',d:'中華民国が成立',s:5},
+{id:'beisei',a:'米',ln:'am',x:1898,r:0,yl:'1898',t:'米西戦争',d:'フィリピン獲得・ハワイ併合',s:7},
+{id:'mondo',a:'米中',ln:'am',x:1899,r:1,yl:'1899',t:'門戸開放',d:'主張するが、各国の勢力は拡大',s:7},
+{id:'nichibei',a:'日米',ln:'am',x:1906,r:0,yl:'1906〜',t:'日米関係の悪化',d:'日本は南満州利権からアメリカを排除',s:7}
+];
+// サクランボ：ほぼ同じ意味をもつ札のまとまり
+const CH=[['sib','rofu','ロシアの動き'],['boer','b3c','イギリスの縦断政策・3C政策'],['nichiro_k','nichifu','日本と列強の協約']];
+// 1909年ごろの協調の網（因果関係ではなく、つながりを示す）
+const NET=['eifu','eiro','nichiro_k','nichifu'];
+// 対立（両向きの矢印）
+const CF=[['b3c','b3','対立','ドイツの3B政策は、イギリスの3C政策（インドへの道）をおびやかす']];
+// [もと,さき,筋,理由]
+const LK=[
+['sib','jouyaku',2,'ロシアの南下を警戒したイギリスが、日本の条約改正に応じる'],
+['jouyaku','nisshin',2,'イギリスとの改正を受けて、日本は日清戦争に踏み切る'],
+['nisshin','kansho',1,'日本の遼東半島獲得に、露・独・仏が干渉する'],
+['rofu','kansho',4,'同盟を結んだ露仏が、東アジアでも足並みをそろえる'],
+['kansho','bunkatsu',1,'日本に返させた遼東半島の旅順・大連を、ロシアが租借する'],
+['bunkatsu','giwa',1,'列強の進出に反発して義和団が蜂起する'],
+['bunkatsu','mondo',7,'分割に出遅れたアメリカが門戸開放を主張する'],
+['beisei','bunkatsu',7,'米西戦争のさなかで、アメリカは中国分割に参加できず',{dash:1,label:'参加できず'}],
+['beisei','mondo',7,'フィリピンを得たアメリカがアジアに足場をもつ'],
+['mondo','nichiro',7,'満洲に居座るロシアに反発し、アメリカは日本寄りの立場をとる（講和も仲介）'],
+['giwa','nichiei',1,'満洲に居座るロシアを、イギリスと日本が警戒する'],
+['boer','nichiei',2,'南アフリカ戦争で苦戦したイギリスが「光栄ある孤立」をやめる'],
+['nichiei','nichiro',1,'イギリスとの同盟を後ろだてに日露開戦'],
+['nichiro','ports',1,'戦費・兵員が限界になり、講和へ'],
+['ports','heigo',1,'韓国の指導権→保護国化→併合'],
+['ports','nichibei',7,'南満洲の権益をめぐって日米が対立する'],
+['nichiro','iran',5,'「アジアの国がヨーロッパの大国に勝った」'],
+['nichiro','toyu',5,'「アジアの国がヨーロッパの大国に勝った」'],
+['nichiro','doumei',5,'東京にアジア各地から留学生・革命家が集まる'],
+['nichiro','kenpo',5,'「立憲国」日本の勝利を見て、清も立憲へ'],
+['nichiro','turk',5,'「アジアの国がヨーロッパの大国に勝った」'],
+['nichiro','swadeshi',5,'「アジアの国がヨーロッパの大国に勝った」'],
+['nichiro','sarekat',5,'「アジアの国がヨーロッパの大国に勝った」'],
+['doumei','shingai',5,'孫文らの革命運動が清を倒す'],
+['nichiro','eiro',2,'ロシアの東アジア南下が止まり、英露が妥協する'],
+['eiro','sankyo',2,'英露協商で三国協商が完成する'],
+['berlin','judan',3,'「先に占領した国の領有権」を認めたため、内陸への進出競争が本格化'],
+['judan','fasho',3,'英の「縦」と仏の「横」がスーダンで交わる'],
+['judan','boer',3,'縦断政策を進めるイギリスが、ブール人の国の併合を強行する'],
+['fasho','eifu',3,'衝突の後、英仏が歩み寄る'],
+['eifu','sankyo',3,'英仏協商＋露仏同盟＋英露協商＝三国協商'],
+['rofu','sankyo',4,'露仏同盟が三国協商の土台になる'],
+['bism','rofu',4,'ドイツがロシアとの条約を更新せず、ロシアはフランスと結ぶ'],
+['bism','b3',4,'世界政策でドイツが中東へ'],
+['b3','sankyo',4,'イギリスがドイツへの警戒を強める'],
+['nichiro_k','nichibei',6,'日露が満洲の勢力範囲を分け合い、アメリカを締め出す'],
+['nichifu','taikyo',6,'日本はフランスとの友好を優先する'],
+['toyu','taikyo',6,'日本に寄せた期待が裏切られる']
+];
+const BD=[
+{n:'①',a:1894,b:1896,t:'1894〜95年',c:'東アジアで日清戦争。そのころヨーロッパでは露仏同盟が完成し、露・仏はドイツとともに三国干渉で日本に圧力をかける。'},
+{n:'②',a:1898,b:1900,t:'1898〜99年　世界分割の年',c:'アフリカでファショダ事件、カリブ海・太平洋で米西戦争、中国で租借地の設定。列強は世界各地で同時にぶつかっていた。'},
+{n:'③',a:1904,b:1906,t:'1904〜05年',c:'日露戦争のさなかに英仏協商が成立し、ロシアでは革命運動。日本の勝利はアジア各地の民族運動・立憲運動を刺激する。'},
+{n:'④',a:1907,b:1908,t:'1907年　協商の網',c:'英露協商で三国協商が完成。同じ年、日本も日露協約・日仏協約で協調の側へ。ベトナムの東遊運動は行き場を失う。'}
+];
+const Y0=1880,Y1=1916,X0=280,X1=3960,BW=372,BH=128,RP=140;
+const xy=y=>X0+(y-Y0)*(X1-X0)/(Y1-Y0);
+function layout(){
+  let y=330;const L={};
+  for(const l of LN){const h=l[3]*RP+24;L[l[0]]={y,h};y+=h}
+  const P={};for(const e of EV){const l=L[e.ln],k=e.sm?.72:1;P[e.id]={x:xy(e.x),y:l.y+14+e.r*RP+(e.sm?BH*(1-k)/2:0),w:BW*k,h:BH*k,k}}
+  return {L,P,bottom:y};
+}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function lines(t,n){const a=[];for(let i=0;i<t.length;i+=n)a.push(t.slice(i,i+n));return a}
+function svg(o={}){
+  // o.sel：選んだ札、o.arrows：'all'（紙）か'sel'（アプリ：選んだときだけ点滅）
+  const {L,P,bottom}=layout(),W=4000,H=2828,ink='#14232b',sub='#55656d',mode=o.arrows||'all',sel=o.sel;
+  let s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+H+'" font-family="\'BIZ UDPGothic\',\'Noto Sans CJK JP\',sans-serif">';
+  s+='<style>@keyframes tlblink{0%,100%{opacity:1}50%{opacity:0}}.blink{animation:tlblink 1.1s ease-in-out infinite}@media(prefers-reduced-motion:reduce){.blink{animation:none}}</style>';
+  s+='<rect width="'+W+'" height="'+H+'" fill="#fff"/>';
+  s+='<defs>'+Object.keys(ST).map(k=>'<marker id="m'+k+'" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="'+ST[k][1]+'"/></marker>').join('')+'<marker id="mx" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c0392b"/></marker></defs>';
+  s+='<text x="40" y="92" font-size="66" font-weight="700" fill="'+ink+'">つながり年表　1880〜1912年 ― 地域をこえて動く世界</text>';
+  s+='<text x="40" y="150" font-size="30" fill="'+sub+'">歴史総合 第17〜22講　'+(mode==='all'?'矢印は「この出来事が、あの出来事につながった」。':'札を押すと、つながる出来事への矢印が点滅します。')+'黄色の帯は「同じころ」。ひもで綴じた札は、ほぼ同じ意味をもつ動き。</text>';
+  Object.keys(ST).forEach((k,i)=>{const cx=40+(i%4)*980,cy=210+Math.floor(i/4)*52;s+='<rect x="'+cx+'" y="'+(cy-26)+'" width="40" height="30" rx="6" fill="'+ST[k][1]+'"/><text x="'+(cx+54)+'" y="'+cy+'" font-size="32" font-weight="700" fill="'+ink+'">'+esc(ST[k][0])+'</text>'});
+  const top=330,bot=bottom;
+  for(const b of BD){const x=xy(b.a),w=xy(b.b)-x;s+='<rect x="'+x+'" y="'+(top-40)+'" width="'+w+'" height="'+(bot-top+40)+'" fill="#ffe9a8" opacity=".55"/><text x="'+(x+8)+'" y="'+(top-8)+'" font-size="34" font-weight="700" fill="#8a6200">'+b.n+'</text>'}
+  for(let y=Y0;y<=Y1;y++){const x=xy(y);if(y%5===0){s+='<line x1="'+x+'" y1="'+top+'" x2="'+x+'" y2="'+bot+'" stroke="#c9d1d5" stroke-width="2" stroke-dasharray="6 8"/><text x="'+x+'" y="'+(top-8)+'" font-size="30" font-weight="700" fill="'+sub+'" text-anchor="middle">'+y+'</text>'}}
+  LN.forEach((l,i)=>{const g=L[l[0]];s+='<rect x="20" y="'+g.y+'" width="'+(W-40)+'" height="'+g.h+'" fill="'+(i%2?'#f4f7f8':'none')+'" opacity=".6"/><line x1="20" y1="'+g.y+'" x2="'+(W-20)+'" y2="'+g.y+'" stroke="#9aa5ab" stroke-width="2"/>';
+    s+='<text x="40" y="'+(g.y+58)+'" font-size="38" font-weight="700" fill="'+ink+'">'+esc(l[1])+'</text>'+(l[2]?'<text x="40" y="'+(g.y+100)+'" font-size="24" fill="'+sub+'">'+esc(l[2])+'</text>':'')});
+  s+='<line x1="20" y1="'+bot+'" x2="'+(W-20)+'" y2="'+bot+'" stroke="#9aa5ab" stroke-width="2"/>';
+  // 協調の網（アプリで該当の札を選んだとき）
+  const inNet=sel&&NET.includes(sel);
+  if(inNet){
+    const c=n=>[P[n].x+P[n].w/2,P[n].y+P[n].h/2];
+    for(let i=0;i<NET.length;i++)for(let j=i+1;j<NET.length;j++){const a=c(NET[i]),b=c(NET[j]);s+='<line class="blink" x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="#b8860b" stroke-width="9" stroke-dasharray="22 12" stroke-linecap="round"/>'}
+    const xs=NET.map(n=>P[n].x),ys=NET.map(n=>P[n].y),lx=Math.min(...xs),ly=Math.min(...ys);
+    s+='<text x="'+lx+'" y="'+(ly-22)+'" font-size="34" font-weight="700" fill="#8a6200" stroke="#fff" stroke-width="8" paint-order="stroke">1909年ごろの協調の網（英・仏・露・日）</text>';
+  }
+  // 矢印
+  const rel=new Set();if(sel){rel.add(sel);LK.forEach(k=>{if(k[0]===sel)rel.add(k[1]);if(k[1]===sel)rel.add(k[0])});CF.forEach(c=>{if(c[0]===sel)rel.add(c[1]);if(c[1]===sel)rel.add(c[0])});if(inNet)NET.forEach(n=>rel.add(n))}
+  let badges='';
+  for(const k of LK){
+    const a=P[k[0]],b=P[k[1]];if(!a||!b)continue;
+    const on=k[0]===sel||k[1]===sel;
+    if(mode==='sel'&&!on)continue;
+    let x1,y1,x2,y2,d;
+    const ovl=!(b.x>=a.x+a.w-40),gap=b.y>a.y?b.y-(a.y+a.h):a.y-(b.y+b.h);
+    if(ovl&&gap<80){
+      // 札どうしが近すぎるときは、境目に矢印の丸じるしを置く
+      const lo=Math.max(a.x,b.x),hi=Math.min(a.x+a.w,b.x+b.w),cx=(lo+hi)/2<lo+140?Math.min(hi-28,lo+140):(lo+hi)/2,cy=b.y>a.y?(a.y+a.h+b.y)/2:(b.y+b.h+a.y)/2,dn=b.y>a.y,cl=ST[k[2]][1];
+      badges+='<g'+(mode==='sel'?' class="blink"':'')+' opacity="'+(mode==='sel'||!sel||on?1:.12)+'"><circle cx="'+cx+'" cy="'+cy+'" r="24" fill="'+cl+'" stroke="#fff" stroke-width="5"/><path d="M'+(cx-12)+' '+(cy+(dn?-7:7))+'L'+(cx+12)+' '+(cy+(dn?-7:7))+'L'+cx+' '+(cy+(dn?11:-11))+'z" fill="#fff"/></g>';
+      continue;
+    }
+    if(b.x>=a.x+a.w-40){x1=a.x+a.w;y1=a.y+a.h/2;x2=b.x;y2=b.y+b.h/2;const dx=Math.abs(x2-x1),c1=x1+Math.max(60,dx*.45),c2=x2-Math.max(60,dx*.45);d='M'+x1+' '+y1+'C'+c1+' '+y1+' '+c2+' '+y2+' '+x2+' '+y2}
+    else{x1=a.x+a.w*.5;x2=b.x+b.w*.5;if(b.y>a.y){y1=a.y+a.h;y2=b.y}else{y1=a.y;y2=b.y+b.h}d='M'+x1+' '+y1+'C'+x1+' '+((y1+y2)/2)+' '+x2+' '+((y1+y2)/2)+' '+x2+' '+y2}
+    const ex=k[4]||{};
+    s+='<path'+(mode==='sel'?' class="blink"':'')+' d="'+d+'" fill="none" stroke="'+ST[k[2]][1]+'" stroke-width="'+(mode==='sel'?8:4.5)+'"'+(ex.dash?' stroke-dasharray="16 12"':'')+' opacity="'+(mode==='sel'||!sel||on?.9:.08)+'" marker-end="url(#m'+k[2]+')"/>';
+    if(ex.label)s+='<text'+(mode==='sel'?' class="blink"':'')+' x="'+((x1+x2)/2+14)+'" y="'+((y1+y2)/2)+'" font-size="28" font-weight="700" fill="'+ST[k[2]][1]+'" stroke="#fff" stroke-width="7" paint-order="stroke">'+esc(ex.label)+'</text>';
+  }
+  for(const [a,b,lab] of CF){
+    const on=sel===a||sel===b;if(mode==='sel'&&!on)continue;
+    const A=P[a],B=P[b],x=Math.max(A.x+A.w,B.x+B.w),y1=A.y+A.h/2,y2=B.y+B.h/2;
+    s+='<g'+(mode==='sel'?' class="blink"':'')+'><path d="M'+(A.x+A.w)+' '+y1+'C'+(x+90)+' '+y1+' '+(x+90)+' '+y2+' '+(B.x+B.w)+' '+y2+'" fill="none" stroke="#c0392b" stroke-width="7" marker-start="url(#mx)" marker-end="url(#mx)"/><text x="'+(x+78)+'" y="'+((y1+y2)/2+10)+'" font-size="30" font-weight="700" fill="#c0392b" stroke="#fff" stroke-width="7" paint-order="stroke">'+esc(lab)+'</text></g>';
+  }
+  // ひも綴じ（ほぼ同じ意味の札）：札の左に穴をあけ、ひもで結ぶ
+  const holes=[];
+  for(const [a,b] of CH){
+    const A=P[a],B=P[b],hx=A.x+8*A.k,hb=B.x+8*B.k,ay=A.y+A.h/2,by=B.y+B.h/2,mx=Math.min(A.x,B.x)-44;
+    holes.push([hx,ay],[hb,by]);
+    s+='<path d="M'+hx+' '+ay+'C'+mx+' '+ay+' '+mx+' '+by+' '+hb+' '+by+'" fill="none" stroke="#a0522d" stroke-width="6" stroke-linecap="round"/>';
+  }
+  // 出来事の札
+  for(const e of EV){
+    const p=P[e.id],c=ST[e.s][1],cs=(o.countries||[]).filter(c=>e.a.includes(c[0])),cm=cs.length>0,hasC=(o.countries||[]).length>0,dim=(sel&&!rel.has(e.id))||(hasC&&!cm),k=p.k,tf=(e.t.length>11?28:33)*k,df=24*k,per=Math.floor((p.w-40)/df);
+    const dl=lines(e.d,per).slice(0,2);
+    s+='<g data-id="'+e.id+'" opacity="'+(dim?(hasC&&!sel?.18:.3):1)+'" style="cursor:pointer">'+cs.map((c,i)=>'<rect x="'+(p.x-12-i*12)+'" y="'+(p.y-12-i*12)+'" width="'+(p.w+24+i*24)+'" height="'+(p.h+24+i*24)+'" rx="'+(18+i*8)+'" fill="none" stroke="'+c[1]+'" stroke-width="10" opacity=".85"/>').join('')+'<rect x="'+p.x+'" y="'+p.y+'" width="'+p.w+'" height="'+p.h+'" rx="12" fill="#fff" stroke="'+c+'" stroke-width="'+(sel===e.id?9:4)+'"/><rect x="'+p.x+'" y="'+p.y+'" width="'+(16*k)+'" height="'+p.h+'" rx="6" fill="'+c+'"/>';
+    s+='<text x="'+(p.x+30*k)+'" y="'+(p.y+34*k)+'" font-size="'+(25*k)+'" font-weight="700" fill="'+c+'">'+esc(e.yl)+'</text>';
+    s+='<text x="'+(p.x+30*k)+'" y="'+(p.y+72*k)+'" font-size="'+tf+'" font-weight="700" fill="'+ink+'" textLength="'+(e.t.length*tf>p.w-44*k?p.w-44*k:'')+'">'+esc(e.t)+'</text>';
+    dl.forEach((ln,i)=>{s+='<text x="'+(p.x+30*k)+'" y="'+(p.y+(dl.length>1?94+i*23:106)*k)+'" font-size="'+df+'" fill="'+sub+'">'+esc(ln)+'</text>'});
+    s+='</g>';
+  }
+  s+=badges;
+  for(const [x,y] of holes)s+='<circle cx="'+x+'" cy="'+y+'" r="8" fill="#fff" stroke="#55656d" stroke-width="2.5"/><path d="M'+(x-30)+' '+y+'L'+x+' '+y+'" stroke="#a0522d" stroke-width="6" stroke-linecap="round"/>';
+  if(!o.noBands){
+    const by=bot+40,bw=(W-40-3*30)/4;
+    BD.forEach((b,i)=>{const x=20+i*(bw+30);s+='<rect x="'+x+'" y="'+by+'" width="'+bw+'" height="'+(H-by-30)+'" rx="14" fill="#fff6d6" stroke="#e0b84a" stroke-width="3"/><text x="'+(x+24)+'" y="'+(by+48)+'" font-size="32" font-weight="700" fill="#8a6200">'+b.n+' '+esc(b.t)+'</text>'+wrap(b.c,x+24,by+98,bw-48,31,46)});
+  }
+  return s.replace(/ textLength=""/g,'')+'</svg>';
+}
+function wrap(t,x,y,w,fs,lh){const per=Math.floor(w/fs);let o='',i=0,n=0;while(i<t.length){o+='<text x="'+x+'" y="'+(y+n*lh)+'" font-size="'+fs+'" fill="#14232b">'+esc(t.slice(i,i+per))+'</text>';i+=per;n++}return o}
+return {ST,LN,EV,LK,BD,CH,NET,CF,svg,layout};
+})();
+
+</script>
+<script>
+{
+const T=TL2,$=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const EM={};T.EV.forEach(e=>EM[e.id]=e);
+const LNN={};T.LN.forEach(l=>LNN[l[0]]=l[1]);
+const REL={egypt:1,berlin:3,bism:4,rofu:5,bunkatsu:6,beisei:7,fasho:8,boer:9,b3:10,nichiei:12,eifu:13,nichiro:14,sankyo:15};
+let sel=null;
+const yStart=e=>parseInt(e.yl,10);
+const CT=[['日','日本','#e07b39'],['英','イギリス','#c94f4f'],['独','ドイツ','#4b4b4b'],['米','アメリカ','#2a9d8f'],['仏','フランス','#3d6db5'],['露','ロシア','#7b5ea7'],['中','中国（清）','#a8884c']];
+let ctry=new Set();
+function cbar(){$('cbar').innerHTML='<span>国でしぼる</span>'+CT.map(c=>'<button data-c="'+c[0]+'" style="--cc:'+c[2]+'" aria-pressed="'+ctry.has(c[0])+'">'+c[1]+'</button>').join('')+(ctry.size?'<button data-clear="1" style="--cc:#9aa5ab">すべて解除</button>':'')}
+function draw(){$('chartbox').innerHTML=T.svg({sel,arrows:'sel',countries:CT.filter(c=>ctry.has(c[0])).map(c=>[c[0],c[2]])})}
+function card(e,why,btn){const c=T.ST[e.s][1];return '<'+(btn?'button':'div')+' class="fc2'+(btn?'':' fmain')+'" style="--sc:'+c+'"'+(btn?' data-f="'+e.id+'"':'')+'><div class="y">'+esc(e.yl)+'　<span class="ln">'+esc(LNN[e.ln])+'</span></div><div class="t">'+esc(e.t)+'</div><div class="d">'+esc(e.d)+'</div>'+(why?'<div class="w">'+esc(why)+'</div>':'')+'</'+(btn?'button':'div')+'>'}
+function focus(id){
+  sel=id;draw();
+  const e=EM[id],ca=T.LK.filter(k=>k[1]===id),ef=T.LK.filter(k=>k[0]===id);
+  const ys=yStart(e),band=T.BD.find(b=>ys>=b.a&&ys<b.b);
+  const linked=new Set([id,...ca.map(k=>k[0]),...ef.map(k=>k[1])]);
+  const same=band?T.EV.filter(x=>!linked.has(x.id)&&x.ln!==e.ln&&yStart(x)>=band.a&&yStart(x)<band.b):[];
+  let h='<div class="fph"><b>出来事のつながり</b><button class="fx" id="fx">閉じる</button></div><div class="fg'+(ef.length>4?' many':'')+'">';
+  h+='<div class="fcol"><h4 style="color:#3d6db5">きっかけ</h4>'+(ca.length?ca.map(k=>card(EM[k[0]],k[3],1)).join(''):'<div class="fnone">この年表の中にはありません</div>')+'</div><div class="arrowc">→</div>';
+  h+='<div class="fcol mid">'+card(e,'',0)+'</div><div class="arrowc">→</div>';
+  h+='<div class="fcol ef"><h4 style="color:#e07b39">その結果</h4>'+(ef.length?ef.map(k=>card(EM[k[1]],k[3],1)).join(''):'<div class="fnone">この年表の中にはありません</div>')+'</div></div>';
+  if(band)h+='<div class="fsame"><h4>'+band.n+' 同じころ：'+esc(band.t)+'</h4><p>'+esc(band.c)+'</p>'+(same.length?'<div class="fsrow">'+same.map(x=>card(x,'',1)).join('')+'</div>':'')+'</div>';
+  const net=T.NET.includes(id)?T.NET.filter(n=>n!==id):[];
+  if(net.length)h+='<div class="fsame" style="background:light-dark(#fff3d0,#3a3110)"><h4>1909年ごろの協調の網（英・仏・露・日）</h4><p>因果関係ではありませんが、これらの協商・協約で英・仏・露・日が互いに結びつき、ドイツと向き合う形ができました。</p><div class="fsrow">'+net.map(n=>card(EM[n],'',1)).join('')+'</div></div>';
+  const cf=T.CF.find(c=>c[0]===id||c[1]===id);
+  if(cf){const o=cf[0]===id?cf[1]:cf[0];h+='<div class="fsame" style="background:light-dark(#fdecea,#3a1d1a);border-color:#c0392b"><h4 style="color:#c0392b">対立する札</h4><p>'+esc(cf[3])+'</p><div class="fsrow">'+card(EM[o],'',1)+'</div></div>'}
+  const ch=T.CH.find(c=>c[0]===id||c[1]===id);
+  if(ch){const o=ch[0]===id?ch[1]:ch[0];h+='<div class="fsame" style="background:light-dark(#f7efe6,#2e241a);border-color:#7a5230"><h4 style="color:#7a5230">ひもで綴じた札：'+esc(ch[2])+'</h4><div class="fsrow">'+card(EM[o],'',1)+'</div></div>'}
+  if(REL[id]!==undefined)h+='<button class="fgo" data-rel="'+REL[id]+'">関係図と地図で見る</button>';
+  $('fp').innerHTML=h;$('fo').hidden=false;$('tlview').classList.add('docked');$('fp').scrollTop=0;
+  const g=$('chartbox').querySelector('[data-id="'+id+'"]');if(g){const r=g.getBoundingClientRect(),cb=$('chartbox').getBoundingClientRect();if(r.left<cb.left||r.right>cb.right)$('chartbox').scrollLeft+=r.left-cb.left-cb.width/2+r.width/2;if(r.top<0||r.bottom>innerHeight*.52)scrollBy({top:r.top-innerHeight*.25,behavior:'smooth'})}
+}
+function close(){$('fo').hidden=true;$('tlview').classList.remove('docked');sel=null;draw()}
+$('cbar').addEventListener('click',ev=>{if(ev.target.closest('[data-clear]')){ctry.clear();cbar();draw();return}const b=ev.target.closest('[data-c]');if(!b)return;const c=b.dataset.c;if(ctry.has(c))ctry.delete(c);else ctry.add(c);cbar();draw()});
+$('chartbox').addEventListener('click',ev=>{const g=ev.target.closest('[data-id]');if(g)focus(g.getAttribute('data-id'))});
+$('fo').addEventListener('click',ev=>{
+  if(ev.target.id==='fx'){close();return}
+  const f=ev.target.closest('[data-f]');if(f){focus(f.dataset.f);return}
+  const r=ev.target.closest('[data-rel]');if(r){close();showTab('rel');window.__rel.go(+r.dataset.rel)}
+});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!$('fo').hidden)close()});
+const H1={rel:['列強の世界分割と同盟の組みかえ','歴史総合 第22講「帝国主義の発展」ふりかえり'],tl:['つながり年表：同じころ、世界では','歴史総合 第17〜22講'],kr:['朝鮮半島と日本：外交の流れ','歴史総合 第17・19・20講']};
+function showTab(t){
+  document.querySelectorAll('.tabs [data-t]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
+  $('viewer').hidden=t!=='rel';$('tlview').hidden=t!=='tl';$('krview').hidden=t!=='kr';if(t!=='tl'&&!$('fo').hidden)close();
+  $('h1').textContent=H1[t][0];$('lec').textContent=H1[t][1];
+  try{history.replaceState(null,'',t==='tl'?'#nenpyo':t==='kr'?'#chosen':location.pathname+location.search)}catch(e){}
+  if(t==='rel')window.__rel.refresh();
+  if(t==='kr'&&window.__kr)window.__kr.play();
+}
+document.querySelector('.tabs').addEventListener('click',ev=>{const b=ev.target.closest('[data-t]');if(b)showTab(b.dataset.t)});
+cbar();draw();
+if(location.hash==='#nenpyo')showTab('tl');if(location.hash==='#chosen')showTab('kr');
+}
+</script>
+
+<script>
+const KGEO={"W":2725,"H":1533,"kr":"M1173,1212L1181,1220L1212,1218L1223,1208L1224,1198L1221,1195L1185,1194L1175,1204ZM1318,1050L1317,1053L1324,1061L1327,1061L1327,1053ZM1380,1043L1379,1052L1382,1056L1390,1058L1395,1054L1396,1050L1391,1042ZM1565,156L1471,160L1334,205L1177,322L1000,464L1010,465L1010,482L1023,493L1029,503L1034,504L1040,497L1044,496L1069,514L1085,515L1096,526L1094,556L1081,599L1089,609L1100,611L1105,617L1098,624L1084,625L1073,630L1049,669L1049,675L1058,682L1074,683L1078,686L1079,691L1072,701L1073,706L1076,708L1086,709L1100,705L1110,709L1120,700L1127,698L1132,700L1147,716L1151,716L1163,708L1191,711L1195,716L1199,732L1201,761L1213,765L1224,764L1228,768L1224,784L1224,795L1226,801L1239,818L1235,826L1227,830L1223,827L1218,816L1202,814L1189,818L1180,830L1167,833L1167,836L1174,842L1188,839L1194,845L1189,884L1214,899L1216,942L1202,971L1184,1001L1184,1024L1192,1037L1197,1060L1190,1068L1180,1067L1177,1069L1169,1083L1169,1093L1173,1093L1177,1086L1187,1079L1193,1083L1194,1092L1197,1095L1206,1089L1208,1081L1214,1076L1220,1077L1227,1085L1230,1085L1240,1069L1251,1058L1262,1057L1268,1059L1277,1050L1294,1059L1295,1052L1289,1047L1288,1042L1294,1034L1299,1032L1316,1038L1325,1032L1352,1031L1365,1040L1368,1037L1370,1025L1376,1021L1404,1023L1414,1021L1426,1014L1432,1008L1440,992L1443,978L1458,944L1459,899L1454,887L1453,867L1455,813L1450,793L1428,757L1423,743L1416,737L1402,735L1397,731L1393,683L1386,675L1377,655L1359,626L1327,603L1295,573L1281,570L1274,564L1272,557L1279,533L1273,517L1273,508L1280,492L1291,483L1306,479L1324,466L1347,463L1367,455L1376,446L1381,433L1403,421L1420,407L1418,392L1420,388L1434,387L1474,366L1476,360L1474,339L1481,313L1479,307L1466,295L1466,284L1498,233L1542,191L1557,190L1569,179L1571,164Z","jp":"M1542,1521L1541,1532L1561,1532L1561,1523L1558,1519L1546,1518ZM1521,1304L1515,1303L1510,1306L1509,1318L1511,1320L1522,1311ZM1477,1249L1477,1256L1487,1263L1488,1261L1482,1250ZM1559,1145L1549,1154L1539,1173L1518,1192L1512,1201L1501,1202L1495,1199L1488,1209L1478,1211L1475,1216L1481,1233L1488,1238L1502,1242L1507,1248L1510,1262L1521,1266L1526,1275L1530,1274L1531,1269L1524,1262L1513,1239L1515,1231L1523,1226L1537,1226L1544,1232L1550,1249L1564,1268L1560,1281L1560,1299L1556,1313L1547,1329L1538,1339L1530,1342L1526,1350L1530,1359L1531,1372L1539,1383L1539,1403L1529,1415L1528,1422L1534,1426L1544,1426L1551,1429L1554,1427L1555,1423L1549,1408L1549,1401L1560,1378L1567,1373L1577,1382L1580,1388L1579,1394L1573,1400L1573,1406L1580,1416L1581,1433L1584,1436L1591,1433L1596,1426L1595,1409L1600,1403L1610,1402L1617,1410L1626,1403L1630,1359L1634,1350L1636,1335L1651,1307L1654,1294L1673,1272L1677,1254L1670,1246L1669,1237L1661,1223L1657,1220L1642,1219L1637,1214L1653,1197L1654,1188L1650,1181L1643,1180L1631,1187L1610,1185L1597,1174L1594,1162L1585,1148L1574,1145ZM2035,1113L1992,1104L1927,1104L1880,1111L1876,1101L1865,1099L1854,1107L1849,1107L1841,1114L1832,1129L1785,1150L1779,1149L1772,1138L1767,1136L1752,1150L1750,1165L1743,1176L1721,1195L1722,1202L1733,1215L1729,1233L1735,1247L1748,1256L1750,1263L1756,1267L1762,1267L1768,1261L1768,1254L1773,1244L1789,1250L1853,1250L1901,1242L1961,1225L2003,1205L2039,1167L2042,1139ZM2255,680L2244,692L2252,707L2257,705L2260,696ZM2517,317L2512,313L2507,316L2511,325L2512,341L2509,358L2499,369L2493,370L2480,365L2472,375L2466,378L2457,376L2450,367L2449,337L2434,333L2429,340L2430,351L2426,373L2416,385L2403,387L2389,396L2388,405L2395,415L2396,422L2406,442L2402,457L2388,476L2401,494L2406,509L2406,519L2397,554L2381,592L2380,601L2365,625L2364,632L2356,645L2346,688L2336,700L2328,706L2314,711L2305,720L2293,737L2283,757L2261,781L2241,796L2227,799L2206,815L2180,821L2177,825L2178,835L2174,840L2165,843L2140,843L2129,837L2127,812L2115,797L2114,792L2122,785L2140,777L2151,766L2152,760L2149,758L2144,759L2122,772L2110,775L2105,782L2103,795L2111,816L2111,835L2096,853L2093,877L2088,881L2077,882L2060,895L2043,918L2041,928L2048,940L2048,954L2035,967L2021,975L2010,976L1991,983L1985,982L1976,973L1972,961L1967,958L1939,965L1913,963L1901,967L1887,976L1839,983L1804,983L1787,974L1768,976L1751,986L1709,1036L1683,1063L1655,1074L1632,1096L1600,1107L1591,1118L1593,1132L1611,1137L1617,1141L1661,1132L1680,1137L1691,1143L1698,1135L1698,1114L1717,1095L1722,1094L1729,1097L1733,1102L1734,1110L1743,1112L1762,1101L1769,1101L1800,1088L1823,1083L1833,1073L1837,1073L1850,1085L1860,1072L1870,1066L1881,1063L1890,1057L1908,1054L1915,1050L1922,1050L1947,1064L1962,1063L1975,1057L1986,1057L1992,1063L1993,1079L2090,1079L2091,1077L2083,1064L2083,1058L2089,1044L2097,1036L2100,1026L2104,1022L2110,1021L2117,1027L2118,1036L2123,1044L2150,1052L2155,1061L2153,1064L2119,1068L2108,1084L2085,1084L2080,1125L2097,1151L2126,1179L2148,1191L2152,1191L2172,1181L2213,1138L2232,1112L2240,1089L2234,1062L2250,1037L2272,1017L2289,1015L2296,1019L2297,1028L2291,1037L2288,1053L2293,1064L2297,1065L2304,1062L2313,1048L2313,1042L2307,1030L2307,1021L2314,1009L2325,997L2341,993L2352,983L2361,984L2371,971L2371,960L2377,956L2384,956L2392,961L2399,962L2405,970L2403,981L2385,1005L2386,1027L2390,1029L2406,1017L2417,1014L2424,1002L2427,984L2435,970L2446,958L2461,948L2443,907L2443,883L2450,868L2452,854L2458,843L2459,835L2476,816L2481,792L2482,752L2470,702L2470,689L2477,675L2489,660L2502,654L2517,658L2523,656L2525,650L2525,624L2531,607L2554,580L2558,560L2574,527L2572,513L2565,502L2565,477L2557,467L2552,455L2552,440L2527,403L2518,377L2515,340L2520,329L2520,323ZM2502,307L2489,297L2480,298L2477,302L2477,308L2470,318L2470,325L2474,328L2488,325L2502,316ZM2724,0L2532,0L2532,10L2522,15L2517,24L2516,76L2508,95L2501,102L2493,103L2482,95L2456,86L2441,77L2432,78L2429,81L2429,86L2444,106L2444,115L2435,132L2423,141L2416,139L2408,143L2400,153L2387,160L2383,167L2387,179L2387,188L2383,197L2386,203L2404,219L2410,227L2413,237L2410,258L2397,278L2398,292L2407,298L2422,294L2435,268L2454,254L2465,255L2482,263L2487,263L2491,259L2489,252L2464,226L2456,222L2444,223L2439,221L2420,201L2418,196L2420,178L2426,169L2440,158L2452,159L2467,166L2476,175L2477,183L2481,187L2489,183L2506,166L2516,160L2534,153L2545,153L2563,159L2577,172L2594,177L2631,204L2647,213L2660,216L2678,229L2683,230L2688,221L2686,211L2686,194L2710,154L2716,149L2724,149Z","cn":"M1593,0L0,0L0,1532L691,1532L691,1524L695,1519L693,1504L701,1492L722,1484L754,1467L785,1467L787,1465L786,1458L774,1441L764,1420L751,1409L736,1404L726,1389L706,1374L683,1362L675,1354L661,1357L647,1364L630,1365L592,1330L595,1324L599,1325L612,1337L640,1355L648,1355L662,1347L671,1347L682,1352L696,1354L711,1363L723,1375L730,1386L754,1395L762,1403L767,1414L775,1415L781,1409L784,1390L777,1366L742,1343L739,1338L739,1327L730,1317L695,1299L690,1293L690,1283L697,1271L697,1265L680,1227L657,1188L656,1180L664,1163L656,1141L627,1108L615,1100L588,1088L579,1081L571,1067L534,1030L533,1024L592,960L602,956L613,947L619,933L646,912L669,901L677,891L678,875L687,866L715,847L733,837L762,828L786,814L799,814L815,822L834,821L836,817L830,801L844,771L837,765L811,765L796,757L787,757L768,766L750,765L734,756L699,726L680,718L666,725L653,728L645,735L642,746L631,758L612,767L606,773L603,797L594,806L553,806L529,791L521,791L514,782L514,735L519,725L530,725L534,722L529,712L518,713L504,705L459,707L446,703L442,698L443,690L432,681L409,655L400,640L400,599L415,578L418,565L427,555L442,553L463,570L476,585L480,586L484,582L483,573L487,565L493,562L512,563L525,558L536,549L544,533L547,515L555,494L602,459L648,441L655,432L669,402L677,394L696,383L718,359L726,355L754,363L769,364L778,361L796,376L821,411L821,420L811,440L796,460L781,475L759,486L752,494L755,501L754,505L746,513L731,520L729,528L732,536L745,550L746,554L740,568L719,596L721,601L733,600L761,588L776,586L793,579L797,574L797,549L820,532L854,515L866,513L878,507L901,503L908,499L922,497L948,482L978,481L992,464L999,465L1009,481L1009,465L1000,465L1002,461L1177,321L1334,204L1471,159L1561,156L1568,149L1574,147Z","ru":"M1575,147L1595,154L1608,149L1623,122L1634,112L1642,100L1644,92L1651,81L1664,69L1671,70L1675,74L1679,89L1683,89L1703,70L1708,71L1712,87L1711,104L1716,114L1721,118L1755,128L1761,132L1773,134L1812,132L1839,124L1855,116L1907,79L1942,60L1953,51L1966,36L1981,11L1981,0L1594,0Z"};
+const KDOTS=[[1371,174],[1405,174],[1439,174],[1473,174],[1507,174],[1541,174],[1575,174],[1320,208],[1354,208],[1388,208],[1422,208],[1456,208],[1490,208],[1524,208],[1269,242],[1303,242],[1337,242],[1371,242],[1405,242],[1439,242],[1473,242],[1507,242],[1218,276],[1252,276],[1286,276],[1320,276],[1354,276],[1388,276],[1422,276],[1456,276],[1490,276],[1167,310],[1201,310],[1235,310],[1269,310],[1303,310],[1337,310],[1371,310],[1405,310],[1439,310],[1473,310],[1116,344],[1150,344],[1184,344],[1218,344],[1252,344],[1286,344],[1320,344],[1354,344],[1388,344],[1422,344],[1456,344],[1490,344],[1099,378],[1133,378],[1167,378],[1201,378],[1235,378],[1269,378],[1303,378],[1337,378],[1371,378],[1405,378],[1439,378],[1473,378],[1048,412],[1082,412],[1116,412],[1150,412],[1184,412],[1218,412],[1252,412],[1286,412],[1320,412],[1354,412],[1388,412],[1422,412],[997,446],[1031,446],[1065,446],[1099,446],[1133,446],[1167,446],[1201,446],[1235,446],[1269,446],[1303,446],[1337,446],[1371,446],[1014,480],[1048,480],[1082,480],[1116,480],[1150,480],[1184,480],[1218,480],[1252,480],[1286,480],[1320,480],[1031,514],[1065,514],[1099,514],[1133,514],[1167,514],[1201,514],[1235,514],[1269,514],[1082,548],[1116,548],[1150,548],[1184,548],[1218,548],[1252,548],[1286,548],[1099,582],[1133,582],[1167,582],[1201,582],[1235,582],[1269,582],[1303,582],[1082,616],[1116,616],[1150,616],[1184,616],[1218,616],[1252,616],[1286,616],[1320,616],[1354,616],[1065,650],[1099,650],[1133,650],[1167,650],[1201,650],[1235,650],[1269,650],[1303,650],[1337,650],[1371,650],[1048,684],[1082,684],[1116,684],[1150,684],[1184,684],[1218,684],[1252,684],[1286,684],[1320,684],[1354,684],[1388,684],[1065,718],[1099,718],[1133,718],[1167,718],[1201,718],[1235,718],[1269,718],[1303,718],[1337,718],[1371,718],[1405,718],[1184,752],[1218,752],[1252,752],[1286,752],[1320,752],[1354,752],[1388,752],[1422,752],[1235,786],[1269,786],[1303,786],[1337,786],[1371,786],[1405,786],[1439,786],[1184,820],[1218,820],[1252,820],[1286,820],[1320,820],[1354,820],[1388,820],[1422,820],[1456,820],[1167,854],[1201,854],[1235,854],[1269,854],[1303,854],[1337,854],[1371,854],[1405,854],[1439,854],[1184,888],[1218,888],[1252,888],[1286,888],[1320,888],[1354,888],[1388,888],[1422,888],[1456,888],[1201,922],[1235,922],[1269,922],[1303,922],[1337,922],[1371,922],[1405,922],[1439,922],[1473,922],[1218,956],[1252,956],[1286,956],[1320,956],[1354,956],[1388,956],[1422,956],[1456,956],[1201,990],[1235,990],[1269,990],[1303,990],[1337,990],[1371,990],[1405,990],[1439,990],[1184,1024],[1218,1024],[1252,1024],[1286,1024],[1320,1024],[1354,1024],[1388,1024],[1422,1024],[1167,1058],[1201,1058],[1235,1058],[1269,1058],[1303,1058],[1337,1058],[1371,1058],[1405,1058],[1184,1092],[1218,1092],[1167,1194],[1201,1194],[1235,1194],[1184,1228],[1218,1228]];
+// 朝鮮半島と日本：外交の流れ（演出つき）
+const KR=(()=>{
+const C={jp:['日本','#f19a9a'],ru:['ロシア','#9cbfe9'],cn:['清','#f0d264']};
+const GRAY={g:'#d9d9d9',d:'#a8a8a8'};
+const P={漢城:[1244,736],仁川:[1208,742],江華島:[1194,714],平壌:[1204,562],釜山:[1426,1010],旅順:[724,588],奉天:[922,240],北京:[288,460],天津:[360,554],ウラジオストク:[1684,72],長崎:[1511,1263],広島:[1732,1090],威海衛:[800,760],牙山:[1234,806],黄海:[1040,660],龍岩浦:[1008,464],対馬沖:[1440,1090],南満洲:[960,170]};
+const LV={s:'影響下',l:'保護国',solid:'内政権をうばわれる',full:'併合（植民地）'};
+const LV2={s:c=>c+'の影響下',l:c=>c+'の保護国',solid:c=>c+'に内政権をうばわれる',full:c=>c+'に併合される'};
+const MAN=[[660,0],[1560,0],[1574,156],[1472,160],[1336,204],[1180,320],[1000,464],[840,524],[760,600],[710,600],[730,500],[820,410],[660,300]];
+const RS=8,RL=15;
+// st：[国, 段階, 北部だけ大きい水玉]
+const EV=[
+{n:'①',y:'〜1875',t:'開国前',pre:['cn','s'],post:['cn','s'],kn:'朝鮮',
+ pol:[['政権','大院君（国王の父）：鎖国・攘夷']],
+ b:'朝鮮は清に朝貢して冊封を受ける関係（宗属関係）にあった。国王の父の大院君は鎖国と攘夷を進め、明治維新後の日本が送った国書も、形式が従来と違うとして受け取りを拒んだ。日本国内では征韓論が高まる。',
+ ar:[['北京','漢城','cn','冊封・朝貢',1]],mk:[],
+ run:async A=>{await A.grow(0)}},
+{n:'②',y:'1876',t:'日朝修好条規',pre:['cn','s'],post:['jp','s'],kn:'朝鮮',
+ pol:[['主流派','閔氏政権：親日（開化政策）'],['対抗勢力','大院君：攘夷（開国・開化に反対）']],
+ b:'前年の江華島事件をきっかけに、日本優位の不平等条約で朝鮮が開国した。条文に「朝鮮は自主の邦」と記し、清と朝鮮の冊封関係を否定しようとした。閔氏政権は日本人教官を招いて新式軍隊をつくり、日本へ視察団を送るなど開化政策を進めた。',
+ ar:[['長崎','江華島','jp','江華島事件（1875）']],mk:[['江華島','x','']],
+ run:async A=>{await A.grow(0);A.pop(0);await A.ripple('jp',P.漢城,1.1);await A.ground('jp','s')}},
+{n:'③',y:'1882',t:'壬午軍乱',pre:['jp','s'],post:['cn','s'],kn:'朝鮮',
+ pol:[['主流派','閔氏政権：親日 → 親清'],['対抗勢力','大院君：抗日・反閔氏']],
+ b:'排日を訴える大院君（国王の父）の反乱。待遇に不満をもつ旧式軍隊の兵士にかつがれて大院君が一時復権し、日本公使館が焼き討ちされて日本は撤退した。清が鎮圧して大院君を中国へ連れ去ったため、これ以降、閔妃は清を頼るようになる。',
+ ar:[['漢城','長崎','jp','公使館焼き討ち→撤退',1],['威海衛','漢城','cn','清軍が鎮圧'],['漢城','天津','cn','大院君を連れ去る',1]],mk:[['漢城','x','大院君の反乱']],
+ run:async A=>{A.pop(0);await A.wait(700);await A.grow(0);await A.grow(1);await A.scatter('cn',2600);await A.ground('cn','s');await A.grow(2)}},
+{n:'④',y:'1884',t:'甲申政変',pre:['cn','s'],post:['cn','s'],kn:'朝鮮',
+ pol:[['主流派','閔氏政権：親清'],['対抗勢力','独立党（金玉均ら）：親日・開化']],
+ b:'日本の明治維新にならった改革をめざす金玉均ら独立党が、日本公使館の支援を受けてクーデタを起こした。清の軍事力でおさえられて3日で失敗し、金玉均らは日本へ亡命した。翌1885年、日清は天津条約で両軍の撤兵と、出兵するときの事前通告を約束した。',
+ ar:[['威海衛','漢城','cn','清軍が鎮圧'],['漢城','長崎','jp','金玉均ら亡命',1]],mk:[['漢城','jp','クーデタ（3日で失敗）']],
+ run:async A=>{A.pop(0);await A.coup('jp',P.漢城,190,2400);await A.groundOnly('jp','s',800);await A.wait(500);await A.grow(0);await Promise.all([A.revert('cn',P.漢城,1.4),A.groundOnly('cn','s',1400)]);await A.grow(1)}},
+{n:'⑤',y:'1894〜95',t:'日清戦争',pre:['cn','s'],post:['jp','s'],kn:'朝鮮',
+ pol:[['主流派','日本が王宮を占領し、閔氏を政権から外す']],
+ b:'甲午農民戦争をきっかけに清と日本が出兵し、開戦した。日本は王宮を占領して閔氏を政権から外し、改革を進めさせた。下関条約で清は朝鮮の独立を認め、清と朝鮮の冊封関係は終わった。日本は遼東半島も得たが、三国干渉で返すことになる。',
+ ar:[['威海衛','牙山','cn','清軍'],['広島','仁川','jp','日本軍']],mk:[['黄海','x','黄海海戦'],['平壌','x','平壌の戦い'],['漢城','jp','王宮を占領'],['旅順','jp','遼東半島（→三国干渉で返還）','l'],[[1240,930],'x','甲午農民戦争']],
+ run:async A=>{A.pop(4);await A.wait(1300);await A.grow(0);await A.grow(1);A.pop(2);await A.wait(500);A.pop(0);await A.wait(900);await A.sweep('jp',3200,()=>A.pop(1),false,1);A.pop(3)}},
+{n:'⑥',y:'1895〜',t:'閔妃殺害',pre:['jp','s'],post:['ru','s'],kn:'朝鮮',
+ pol:[['主流派','親露・抗日']],
+ b:'三国干渉で日本の力が弱まると、閔妃はロシアに接近した。日本の公使らが関わって閔妃を殺害すると反日感情が高まり、翌1896年、国王の高宗はロシア公使館に移って親露派の政府をつくった。1897年には国号を大韓帝国と改める。',
+ ar:[['ウラジオストク','漢城','ru','親露派の政府（1896）']],mk:[['漢城','x','閔妃殺害']],
+ run:async A=>{await A.gray();A.pop(0);await A.wait(1200);await A.grow(0);await A.ripple('ru',P.漢城,1.1);await A.ground('ru','s')}},
+{n:'⑦',y:'1900〜',t:'義和団戦争後（ロシア勢力さらに南下）',pre:['ru','s'],post:['ru','s',1],kn:'大韓帝国',man:'ru',
+ pol:[['主流派','韓国皇帝がロシアと提携']],
+ b:'ロシアは1898年に旅順・大連を租借し、義和団戦争の後も満洲から軍を引かなかった。さらに鴨緑江をこえて韓国北部にも進出し、韓国皇帝もロシアと提携した。満洲と韓国をめぐって日本とロシアの対立が深まり、日本は1902年に日英同盟を結ぶ。',
+ ar:[['奉天','龍岩浦','ru','鴨緑江をこえて南下']],mk:[['旅順','ru','旅順・大連（1898租借）','l'],['奉天','ru','満洲にロシア軍が居座る']],
+ run:async A=>{await A.wipe(2600);A.pop(0);A.pop(1);await A.wait(500);await A.grow(0);await A.north(RL,1400)}},
+{n:'⑧',y:'1904',t:'日露戦争（第一次日韓協約）',pre:['ru','s',1],post:['jp','s'],kn:'大韓帝国',man:'ru',
+ pol:[['協約','日本が推薦する財政・外交顧問を置く']],
+ b:'日露戦争が始まると、日本は韓国内での軍事行動を認めさせ、第一次日韓協約で日本が推薦する財政・外交顧問を置いた。旅順・奉天の戦いや日本海海戦をへて、1905年のポーツマス条約で、ロシアは韓国に対する日本の指導・監理権を認めた。',
+ ar:[['広島','仁川','jp','日本軍が上陸'],['仁川','龍岩浦','jp','満洲へ']],mk:[['旅順','x','旅順攻囲戦'],['奉天','x','奉天会戦'],['対馬沖','x','日本海海戦'],['漢城','jp','第一次日韓協約']],
+ run:async A=>{await A.grow(0);A.pop(3);await A.wait(900);const sw=A.sweep('jp',3200,null,true,1);await A.wait(2300);A.north(RS,900);await sw;await A.wait(300);await A.grow(1);A.pop(0);await A.wait(600);A.pop(1);await A.wait(600);A.pop(2)}},
+{n:'⑨',y:'1905',t:'第二次日韓協約',pre:['jp','s'],post:['jp','l'],kn:'大韓帝国',man:'jp',
+ pol:[['協約','外交権をうばう → 保護国に']],
+ b:'第二次日韓協約で韓国の外交権をうばい、漢城に統監府を置いた（初代統監は伊藤博文）。韓国は日本の保護国となった。日本はイギリス・アメリカにも、韓国での日本の優越を認めさせた。ポーツマス条約で得た旅順・大連（関東州）も、満洲進出の拠点になる。',
+ ar:[],mk:[['漢城','jp','統監府（初代統監 伊藤博文）'],['旅順','jp','関東州（租借地）','l']],
+ run:async A=>{A.pop(1);await A.pulse(()=>A.dotsR(RL,1000),()=>A.dotsR(RS,1000),3);await A.dotsR(RL,1000);A.pop(0)}},
+{n:'⑩',y:'1907',t:'第三次日韓協約',pre:['jp','l'],post:['jp','solid'],kn:'大韓帝国',man:'jp',
+ pol:[['協約','内政権をうばい、軍隊を解散']],
+ b:'ハーグ密使事件の責任を問うて韓国皇帝を退位に追い込み、第三次日韓協約で内政権をうばって韓国の軍隊を解散させた。全国に義兵運動（義兵闘争）が広がった。1909年、伊藤博文が安重根に暗殺される。',
+ ar:[],mk:[['漢城','jp','軍隊を解散'],[[1290,330],'x','義兵',0,1],[[1150,640],'x','義兵',0,1],[[1300,980],'x','義兵',0,1],[[1400,880],'x','義兵',0,1],[[1360,250],'x','義兵',0,1]],
+ run:async A=>{await A.ground('jp','solid',1400);A.pop(0);await A.wait(1300);for(let i=1;i<=5;i++){A.pop(i,1);await A.wait(450)}}},
+{n:'⑪',y:'1910',t:'韓国併合',pre:['jp','solid'],post:['jp','full'],kn:'朝鮮（日本の植民地）',man:'jp',
+ pol:[['統治','朝鮮総督府（京城）']],
+ b:'韓国併合で、日本は韓国の植民地化を完了した。漢城を京城と改め、朝鮮総督府を置いた。土地調査事業では、所有権の証明がない土地を接収し、土地を失って小作人となる農民も出た。',
+ ar:[],mk:[['漢城','jp','朝鮮総督府（京城）']],
+ run:async A=>{await A.pulse(()=>A.ground('jp','full',1000),()=>A.ground('jp','solid',1000),3);await A.ground('jp','full',1000);A.pop(0)}}
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pt=v=>typeof v==='string'?P[v]:v;
+function shade(h,k){k=k||.62;const n=parseInt(h.slice(1),16),f=v=>Math.round(v*k).toString(16).padStart(2,'0');return '#'+f(n>>16)+f((n>>8)&255)+f(n&255)}
+function tint(h){const n=parseInt(h.slice(1),16),f=v=>Math.round(v+(255-v)*.62).toString(16).padStart(2,'0');return '#'+f(n>>16)+f((n>>8)&255)+f(n&255)}
+function svg(i){
+  const e=EV[i],G=KGEO;
+  let s='<svg viewBox="0 0 '+G.W+' '+G.H+'" xmlns="http://www.w3.org/2000/svg" font-family="\'BIZ UDPGothic\',\'Noto Sans CJK JP\',sans-serif" role="img" aria-label="'+esc(e.t)+'のころの東アジア"><defs>';
+  for(const k in C)s+='<marker id="ka-'+k+'" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="'+shade(C[k][1])+'"/></marker>';
+  for(const k of ['ru','jp'])s+='<pattern id="kp-man-'+k+'" width="36" height="36" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="14" height="36" fill="'+shade(C[k][1],.85)+'"/></pattern>';
+  s+='<clipPath id="kclip"><path d="'+G.kr+'"/></clipPath><clipPath id="kwipe"><rect id="kwr" x="0" y="0" width="'+G.W+'" height="'+(e.man&&!e.run.toString().includes('wipe')?G.H:0)+'"/></clipPath>';
+  e.ar.forEach((a,j)=>{const g=geo(a);s+='<mask id="km'+j+'" maskUnits="userSpaceOnUse" x="0" y="0" width="'+G.W+'" height="'+G.H+'"><path id="kmp'+j+'" d="'+g.d+'" fill="none" stroke="#fff" stroke-width="70" stroke-linecap="round"/></mask>'});
+  s+='</defs><rect width="'+G.W+'" height="'+G.H+'" fill="#c9dcea"/>';
+  const st='stroke="#7d8a94" stroke-width="3" stroke-linejoin="round"';
+  s+='<path d="'+G.cn+'" fill="'+C.cn[1]+'" '+st+'/><path d="'+G.ru+'" fill="'+C.ru[1]+'" '+st+'/><path d="'+G.jp+'" fill="'+C.jp[1]+'" '+st+'/>';
+  s+='<path id="kground" d="'+G.kr+'" fill="#fff"/><clipPath id="kgclip"><rect id="kgr" x="0" y="'+G.H+'" width="'+G.W+'" height="0"/></clipPath><path id="kground2" d="'+G.kr+'" fill="#fff" clip-path="url(#kgclip)"/>';
+  s+='<g id="kdots" clip-path="url(#kclip)">'+KDOTS.map((p,j)=>'<circle data-j="'+j+'" cx="'+p[0]+'" cy="'+p[1]+'" r="'+RS+'"/>').join('')+'</g>';
+  s+='<path d="'+G.kr+'" fill="none" '+st+'/>';
+  if(e.man){s+='<g clip-path="url(#kwipe)">';if(e.man==='ru')s+='<polygon points="'+MAN.map(p=>p.join(',')).join(' ')+'" fill="url(#kp-man-ru)" opacity=".75"/>';else s+='<polygon points="'+MAN.map(p=>p.join(',')).join(' ')+'" fill="url(#kp-man-jp)" opacity=".75"/><polygon points="660,0 1560,0 1566,70 660,70" fill="url(#kp-man-ru)" opacity=".85"/>';s+='</g>'}
+  const lab=(x,y,t,fs,c)=>'<text x="'+x+'" y="'+y+'" font-size="'+fs+'" font-weight="700" fill="'+(c||'#3b3b3b')+'" text-anchor="middle" stroke="#fff" stroke-width="10" paint-order="stroke" opacity=".9">'+esc(t)+'</text>';
+  s+=lab(300,900,'清',110)+lab(1770,90,'ロシア',70)+lab(2300,860,'日本',110)+lab(1330,470,e.kn,e.kn.length>4?56:80);
+  if(e.man==='ru')s+=lab(1000,150,'満洲',64);
+  if(e.man==='jp')s+=lab(1060,58,'↑ 北満洲：ロシアの勢力圏',42,shade(C.ru[1]))+lab(1060,230,'南満洲：日本の勢力圏',52,shade(C.jp[1]));
+  for(const k of ['漢城','平壌']){if((e.mk||[]).some(m=>m[0]===k))continue;const [x,y]=P[k];s+='<circle cx="'+x+'" cy="'+y+'" r="11" fill="#333"/><text x="'+(x+20)+'" y="'+(y+14)+'" font-size="38" fill="#333" stroke="#fff" stroke-width="9" paint-order="stroke">'+k+'</text>'}
+  e.ar.forEach((a,j)=>{const g=geo(a),c=shade(C[a[2]][1]);s+='<g mask="url(#km'+j+')"><path d="'+g.d+'" fill="none" stroke="'+c+'" stroke-width="14" stroke-linecap="round"'+(a[4]?' stroke-dasharray="34 22"':'')+' marker-end="url(#ka-'+a[2]+')"/></g><text id="kat'+j+'" class="kfade" x="'+g.lx+'" y="'+g.ly+'" font-size="44" font-weight="700" fill="'+c+'" text-anchor="middle" stroke="#fff" stroke-width="12" paint-order="stroke">'+esc(a[3])+'</text>'});
+  (e.mk||[]).forEach((m,j)=>{
+    const [x,y]=pt(m[0]),c=m[1]==='x'?'#c0392b':shade(C[m[1]][1]);
+    s+='<g id="kmk'+j+'" class="kpop" style="transform-origin:'+x+'px '+y+'px">';
+    if(m[1]==='x')s+='<g stroke="#c0392b" stroke-width="12" stroke-linecap="round"><path d="M'+(x-22)+' '+(y-22)+'L'+(x+22)+' '+(y+22)+'M'+(x+22)+' '+(y-22)+'L'+(x-22)+' '+(y+22)+'"/></g>';
+    else s+='<circle cx="'+x+'" cy="'+y+'" r="20" fill="'+c+'" stroke="#fff" stroke-width="7"/>';
+    if(m[2])s+='<text x="'+(m[3]==='l'?x-34:x+34)+'" y="'+(y+15)+'"'+(m[3]==='l'?' text-anchor="end"':'')+' font-size="44" font-weight="700" fill="#1b2a31" stroke="#fff" stroke-width="12" paint-order="stroke">'+esc(m[2])+'</text>';
+    s+='</g>';
+  });
+  return s+'</svg>';
+}
+function geo(a){const [x1,y1]=pt(a[0]),[x2,y2]=pt(a[1]),dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),b=L*.18,cx=(x1+x2)/2-dy/L*b,cy=(y1+y2)/2+dx/L*b;return {d:'M'+x1+' '+y1+'Q'+cx+' '+cy+' '+x2+' '+y2,lx:(x1+x2)/2-dy/L*b*.5,ly:(y1+y2)/2+dx/L*b*.5-18}}
+// 状態：地の色・水玉
+function look(c,lv){if(c==='gray')return {g:GRAY.g,d:GRAY.d,go:1,dr:RS};const col=C[c][1];if(lv==='s')return {g:tint(col),d:col,go:1,dr:RS};if(lv==='l')return {g:tint(col),d:col,go:1,dr:RL};if(lv==='solid')return {g:col,d:col,go:.62,dr:0};return {g:col,d:col,go:1,dr:0}}
+return {EV,C,LV,LV2,P,RS,RL,svg,shade,tint,look};
+})();
+</script>
+<script>
+{
+const $=id=>document.getElementById(id),K=KR;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let ki=0,tok=0;
+function sw(kind,c){const col=K.C[c][1],t=K.tint(col);if(kind==='s')return '<svg viewBox="0 0 34 20"><rect width="34" height="20" fill="'+t+'"/>'+[4,13,22,31].map(x=>[5,15].map(y=>'<circle cx="'+x+'" cy="'+y+'" r="2.5" fill="'+col+'"/>').join('')).join('')+'</svg>';if(kind==='l')return '<svg viewBox="0 0 34 20"><rect width="34" height="20" fill="'+t+'"/><circle cx="9" cy="10" r="6" fill="'+col+'"/><circle cx="26" cy="10" r="6" fill="'+col+'"/></svg>';if(kind==='solid')return '<svg viewBox="0 0 34 20"><rect width="34" height="20" fill="'+col+'" fill-opacity=".62"/></svg>';return '<svg viewBox="0 0 34 20"><rect width="34" height="20" fill="'+col+'"/></svg>'}
+const dots=()=>[...$('krmap').querySelectorAll('#kdots circle')];
+const nearYalu=([x,y])=>{const ax=1000,ay=464,bx=1336,by=204,dx=bx-ax,dy=by-ay,t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy))),px=ax+t*dx,py=ay+t*dy;return Math.hypot(x-px,y-py)<170};
+function setState(st){
+  const L=K.look(st[0],st[1]),g=$('kground');
+  g.style.transition='none';g.setAttribute('fill',L.g);g.style.fill=L.g;g.style.opacity=L.go;
+  dots().forEach((d,j)=>{d.style.fill=L.d;d.setAttribute('fill',L.d);d.setAttribute('r',st[2]&&nearYalu(KDOTS[j])?K.RL:L.dr)});
+}
+function engine(my){
+  const alive=()=>my===tok;
+  const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  const anim=(ms,f,lin)=>new Promise(res=>{const t0=performance.now();const st=now=>{if(!alive())return res();const u=Math.min(1,(now-t0)/ms),e=lin?u:(u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2);f(e);if(u<1)requestAnimationFrame(st);else res()};requestAnimationFrame(st)});
+  const blinkDot=(d,a,b,n=3,iv=130)=>new Promise(res=>{let k=0;const t=setInterval(()=>{if(!alive()){clearInterval(t);return res()}k++;d.style.fill=k%2?b:a;if(k>=n*2-1){clearInterval(t);d.style.fill=b;res()}},iv)});
+  const A={
+    wait:async ms=>{if(alive())await wait(ms)},
+    grow:async(j,ms=3000)=>{if(!alive())return;const p=$('kmp'+j);if(!p)return;const L=p.getTotalLength();p.style.strokeDasharray=L;p.style.strokeDashoffset=L;await anim(ms,e=>p.style.strokeDashoffset=L*(1-e));const t=$('kat'+j);if(t&&alive())t.classList.add('on')},
+    pop:(j,bl)=>{if(!alive())return;const m=$('kmk'+j);if(!m)return;m.classList.add('on');if(bl){m.classList.add('gblink');m.style.animationDelay=(Math.random()*1.5).toFixed(2)+'s';m.style.animationDuration=(.8+Math.random()*1.2).toFixed(2)+'s'}},
+    ground:async(c,lv,ms=900)=>{if(!alive())return;const L=K.look(c,lv),g=$('kground');g.style.transition='fill '+ms+'ms, opacity '+ms+'ms';g.style.fill=L.g;g.style.opacity=L.go;dots().forEach(d=>{d.style.transition='fill '+ms+'ms';d.style.fill=L.d});const r0=+dots()[0].getAttribute('r');if(r0!==L.dr)await A.dotsR(L.dr,ms);else await wait(ms);dots().forEach(d=>d.style.transition='')},
+    dotsR:async(r,ms)=>{const ds=dots(),r0=ds.map(d=>+d.getAttribute('r'));await anim(ms,e=>ds.forEach((d,j)=>d.setAttribute('r',(r0[j]+(r-r0[j])*e).toFixed(2))))},
+    ripple:async(c,[cx,cy],speed)=>{const col=K.C[c][1],ds=dots();let mx=0;const ps=ds.map((d,j)=>{const [x,y]=KDOTS[j],t=Math.hypot(x-cx,y-cy)/speed;mx=Math.max(mx,t);const from=d.style.fill;return wait(t).then(()=>alive()&&blinkDot(d,from,col))});await Promise.all(ps)},
+    scatter:async(c,ms)=>{const col=K.C[c][1];await Promise.all(dots().map(d=>{const from=d.style.fill;return wait(Math.random()*ms).then(()=>alive()&&blinkDot(d,from,col,2,110))}))},
+    coup:async(c,[cx,cy],R,ms)=>{const col=K.C[c][1];await Promise.all(dots().map((d,j)=>{const [x,y]=KDOTS[j];if(Math.hypot(x-cx,y-cy)>R||Math.random()<.35)return null;const from=d.style.fill;d.dataset.coup=1;return wait(Math.random()*ms).then(()=>alive()&&blinkDot(d,from,col,2,120))}))},
+    revert:async(c,[cx,cy],speed)=>{const col=K.C[c][1];await Promise.all(dots().map((d,j)=>{if(!d.dataset.coup)return null;delete d.dataset.coup;const [x,y]=KDOTS[j],from=d.style.fill;return wait(Math.hypot(x-cx,y-cy)/speed*3).then(()=>alive()&&blinkDot(d,from,col))}))},
+    groundOnly:async(c,lv,ms=900)=>{if(!alive())return;const L=K.look(c,lv),g=$('kground');g.style.transition='fill '+ms+'ms, opacity '+ms+'ms';g.style.fill=L.g;g.style.opacity=L.go;await wait(ms)},
+    sweep:async(c,ms,mid,fast,sg)=>{const col=K.C[c][1],ds=dots(),ys=KDOTS.map(p=>p[1]),ymax=Math.max(...ys)+20,ymin=Math.min(...ys)-20;let midDone=false;
+      if(sg){const g2=$('kground2'),r=$('kgr'),L=K.look(c,'s');g2.style.fill=L.g;anim(ms,e=>{const y=ymax-(ymax-ymin)*e;r.setAttribute('y',y.toFixed(0));r.setAttribute('height',(KGEO.H-y).toFixed(0))},1).then(()=>{if(!alive())return;const g=$('kground');g.style.transition='none';g.style.fill=L.g;g.style.opacity=1;r.setAttribute('height',0)})}const midT=setTimeout(()=>{if(alive()&&mid){mid();midDone=true}},ms*.5);await Promise.all(ds.map((d,j)=>{const t=(ymax-KDOTS[j][1])/(ymax-ymin)*ms,from=d.style.fill;return wait(t).then(()=>alive()&&blinkDot(d,from,col,fast?2:3,120))}));clearTimeout(midT);if(!midDone&&mid&&alive())mid()},
+    gray:async()=>{await A.ground('gray','s',900)},
+    wipe:async ms=>{const r=$('kwr');if(!r)return;await anim(ms,e=>r.setAttribute('height',(KGEO.H*e).toFixed(0)))},
+    north:async(r,ms)=>{const ds=dots().filter((d,j)=>nearYalu(KDOTS[j])),r0=ds.map(d=>+d.getAttribute('r'));await anim(ms,e=>ds.forEach((d,j)=>d.setAttribute('r',(r0[j]+(r-r0[j])*e).toFixed(2))))},
+    pulse:async(a,b,n)=>{for(let i=0;i<n&&alive();i++){await a();await b()}}
+  };
+  return A;
+}
+function finish(e){ // 動きを省くとき：最後の状態をそのまま表示
+  setState(e.post);
+  $('krmap').querySelectorAll('[id^=kmp]').forEach(p=>{p.style.strokeDasharray='none'});
+  $('krmap').querySelectorAll('.kfade,.kpop').forEach(x=>x.classList.add('on'));
+  const r=$('kwr');if(r)r.setAttribute('height',KGEO.H);
+  e.mk.forEach((m,j)=>{if(m[4])engine(tok).pop(j,1)});
+}
+function play(){
+  const e=K.EV[ki],my=++tok;
+  $('krmap').innerHTML=K.svg(ki);
+  setState(e.pre);
+  $('krmap').querySelectorAll('[id^=kmp]').forEach(p=>{const L=p.getTotalLength();p.style.strokeDasharray=L;p.style.strokeDashoffset=L});
+  if(RM){finish(e);return}
+  e.run(engine(my));
+}
+function render(){
+  const e=K.EV[ki],[c,lv]=e.post;
+  $('krlist').innerHTML=K.EV.map((x,i)=>'<button data-k="'+i+'"'+(i===ki?' aria-current="true"':'')+'><span class="no">'+x.n+'</span><span class="ty">'+esc(x.y)+'</span><span class="tt">'+esc(x.t)+'</span></button>').join('');
+  $('krleg').innerHTML='<span><b>朝鮮半島の塗り方：</b></span>'+['s','l','solid','full'].map(k=>'<span>'+sw(k,c)+K.LV[k]+'</span>').join('')+'<span>　国の色：'+Object.keys(K.C).map(k=>'<i style="display:inline-block;width:14px;height:14px;border-radius:3px;background:'+K.C[k][1]+';vertical-align:-2px"></i> '+K.C[k][0]).join('　')+'</span>';
+  $('krtxt').innerHTML='<h3>'+e.n+' '+esc(e.t)+'<small>'+esc(e.y)+'</small><span class="krchip" style="background:'+K.C[c][1]+'">'+esc(K.LV2[lv](K.C[c][0]))+'</span></h3>'+(e.pol&&e.pol.length?'<div class="krpol">'+e.pol.map(p=>'<b>'+esc(p[0])+'</b><span>'+esc(p[1])+'</span>').join('')+'</div>':'')+'<p>'+esc(e.b)+'</p><div class="krnav"><button id="kprev"'+(ki?'':' disabled')+'>◀ 前へ</button><button id="kplay">もう一度再生</button><button id="knext"'+(ki<K.EV.length-1?'':' disabled')+'>次へ ▶</button></div>';
+  const cur=$('krlist').querySelector('[aria-current]');if(cur&&innerWidth<900)cur.scrollIntoView({block:'nearest',inline:'center'});
+  play();
+}
+function go(i){ki=Math.max(0,Math.min(K.EV.length-1,i));render()}
+$('krlist').addEventListener('click',ev=>{const b=ev.target.closest('[data-k]');if(b)go(+b.dataset.k)});
+$('krtxt').addEventListener('click',ev=>{if(ev.target.id==='kprev')go(ki-1);if(ev.target.id==='knext')go(ki+1);if(ev.target.id==='kplay')play()});
+document.addEventListener('keydown',ev=>{if($('krview').hidden)return;if(ev.key==='ArrowDown'||ev.key==='ArrowRight'){ev.preventDefault();go(ki+1)}if(ev.key==='ArrowUp'||ev.key==='ArrowLeft'){ev.preventDefault();go(ki-1)}});
+window.__kr={play:()=>play()};
+render();
+}
+</script>
+</body>
+</html>
